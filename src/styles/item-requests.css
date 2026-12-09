@@ -213,7 +213,7 @@
   width: fit-content;
   padding: 3px 7px;
   border-radius: 99px;
-  font-size: 10px;
+  font-size: var(--status-font-size);
   white-space: nowrap;
 }
 

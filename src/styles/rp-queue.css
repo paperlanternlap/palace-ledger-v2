@@ -201,7 +201,7 @@
   display: inline-flex;
   padding: 3px 8px;
   border-radius: 99px;
-  font-size: 10px;
+  font-size: var(--status-font-size);
 }
 
 .queue-status.pending { color: var(--status-wait); background: var(--status-wait-bg); }

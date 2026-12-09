@@ -35,4 +35,7 @@
   --status-rejected-bg: #e7e2dc;
   --status-closed: #6f665e;     /* cancelled, superseded, unavailable */
   --status-closed-bg: #efece7;
+
+  /* Thai tone marks and vowels need at least 12px to stay legible in a pill. */
+  --status-font-size: 12px;
 }

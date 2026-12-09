@@ -395,7 +395,7 @@
 .mission-status {
   padding: 3px 6px;
   border-radius: 99px;
-  font-size: 8px;
+  font-size: var(--status-font-size);
   font-style: normal;
   font-weight: 700;
 }
@@ -1464,7 +1464,7 @@
   width: fit-content;
   padding: 3px 7px;
   border-radius: 99px;
-  font-size: 9px;
+  font-size: var(--status-font-size);
   white-space: nowrap;
 }
 
@@ -1889,7 +1889,6 @@
   .follower-levels strong,
   .follower-tag-group > div:last-child span { font-size: 13px; }
   .follower-row strong { font-size: 15px; }
-  .follower-status,
   .follower-owner span,
   .follower-owner small,
   .follower-levels span { font-size: 11px; }
