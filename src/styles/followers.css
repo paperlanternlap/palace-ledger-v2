@@ -402,20 +402,20 @@
 
 .mission-list em.exploring,
 .mission-status.exploring {
-  color: #896526;
-  background: #f6ebd2;
+  color: var(--status-wait);
+  background: var(--status-wait-bg);
 }
 
 .mission-list em.completed,
 .mission-status.completed {
-  color: #56704f;
-  background: #e8f1e4;
+  color: var(--status-done);
+  background: var(--status-done-bg);
 }
 
 .mission-list em.cancelled,
 .mission-status.cancelled {
-  color: #8b7f75;
-  background: #eeeae5;
+  color: var(--status-closed);
+  background: var(--status-closed-bg);
 }
 
 .mission-resolution {
@@ -1468,10 +1468,10 @@
   white-space: nowrap;
 }
 
-.follower-status.available { color: #456f52; background: #e4f1e6; }
-.follower-status.assigned { color: #73562e; background: #f2e8d8; }
-.follower-status.on_mission { color: #34637c; background: #e3f0f5; }
-.follower-status.unavailable { color: #914b4b; background: #f8e5e5; }
+.follower-status.available { color: var(--status-done); background: var(--status-done-bg); }
+.follower-status.assigned { color: var(--status-wait); background: var(--status-wait-bg); }
+.follower-status.on_mission { color: var(--status-progress); background: var(--status-progress-bg); }
+.follower-status.unavailable { color: var(--status-closed); background: var(--status-closed-bg); }
 
 .follower-detail {
   padding: clamp(18px, 2vw, 28px);

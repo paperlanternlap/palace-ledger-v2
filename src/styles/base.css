@@ -1,15 +1,15 @@
 :root {
   font-family: "Noto Sans Thai", "Leelawadee UI", system-ui, sans-serif;
-  color: #40352c;
+  color: var(--ink);
   background: #f3efe7;
   font-synthesis: none;
+  /* Brand and status colors live in tokens.css (shared with lanzhou-player). */
+  /* Staff surfaces stay brighter than the player portal for dense work screens. */
   --paper: #fffdf8;
   --paper-warm: #f8f4eb;
-  --ink: #40352c;
-  --muted: #81766b;
   --line: #e7ded0;
-  --red: #7b2f2f;
-  --red-dark: #612222;
+  --red: var(--wine);
+  --red-dark: var(--wine-dark);
 }
 
 * {

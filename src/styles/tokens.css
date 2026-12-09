@@ -1,0 +1,38 @@
+/*
+ * Lanzhou shared color tokens.
+ * This file is identical in palace-ledger-v2 (src/styles/tokens.css)
+ * and lanzhou-player (src/tokens.css). Edit both copies together.
+ *
+ * Brand colors come from the player portal's final palette.
+ * Each app keeps its own surface colors (--paper, --line, --shadow).
+ */
+:root {
+  /* Brand */
+  --ink: #252b28;
+  --muted: #707873;
+  --wine: #99483f;
+  --wine-dark: #79362f;
+  --wine-soft: #eee2df;
+  --gold: #9a865f;
+  --green: #596d64;
+  --green-soft: #dce5e0;
+  --jade-dark: #3d5149;
+  --jade: #687d74;
+  --jade-light: #aebdb6;
+
+  /* Status: one meaning, one color, in both apps. All pairs pass WCAG AA (4.5:1). */
+  --status-wait: #7d5d1c;       /* waiting for staff: pending, submitted, exploring */
+  --status-wait-bg: #f8ecd0;
+  --status-action: #9a4a22;     /* waiting for the player: revision, roll, reply */
+  --status-action-bg: #f9e4d6;
+  --status-progress: #2f5c72;   /* staff is working on it: procuring, action pending */
+  --status-progress-bg: #e1eef3;
+  --status-risk: #8a2f2a;       /* needs a risk decision */
+  --status-risk-bg: #f6e0dd;
+  --status-done: #3d634a;       /* approved, ready, completed */
+  --status-done-bg: #e1eee3;
+  --status-rejected: #5a524c;   /* rejected */
+  --status-rejected-bg: #e7e2dc;
+  --status-closed: #6f665e;     /* cancelled, superseded, unavailable */
+  --status-closed-bg: #efece7;
+}

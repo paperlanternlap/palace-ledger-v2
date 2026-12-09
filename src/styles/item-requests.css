@@ -217,18 +217,19 @@
   white-space: nowrap;
 }
 
-.item-request-status.submitted { color: #93611f; background: #fff2d5; }
-.item-request-status.revision { color: #795b32; background: #eee5d7; }
-.item-request-status.approved { color: #456f52; background: #e4f1e6; }
-.item-request-status.awaiting_roll { color: #704d84; background: #f0e7f5; }
-.item-request-status.risk_review { color: #914b4b; background: #f8e5e5; }
-.item-request-status.procuring { color: #34637c; background: #e3f0f5; }
-.item-request-status.ready { color: #456f52; background: #e4f1e6; }
-.item-request-status.action_pending { color: #704d84; background: #f0e7f5; }
-.item-request-status.awaiting_player { color: #34637c; background: #e3f0f5; }
-.item-request-status.completed { color: #456f52; background: #e4f1e6; }
-.item-request-status.rejected,
-.item-request-status.cancelled { color: #914b4b; background: #f8e5e5; }
+.item-request-status.pending,
+.item-request-status.submitted { color: var(--status-wait); background: var(--status-wait-bg); }
+.item-request-status.revision,
+.item-request-status.awaiting_roll,
+.item-request-status.awaiting_player { color: var(--status-action); background: var(--status-action-bg); }
+.item-request-status.procuring,
+.item-request-status.action_pending { color: var(--status-progress); background: var(--status-progress-bg); }
+.item-request-status.risk_review { color: var(--status-risk); background: var(--status-risk-bg); }
+.item-request-status.approved,
+.item-request-status.ready,
+.item-request-status.completed { color: var(--status-done); background: var(--status-done-bg); }
+.item-request-status.rejected { color: var(--status-rejected); background: var(--status-rejected-bg); }
+.item-request-status.cancelled { color: var(--status-closed); background: var(--status-closed-bg); }
 
 .item-request-detail {
   padding: clamp(18px, 2vw, 28px);
