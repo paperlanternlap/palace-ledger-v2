@@ -64,12 +64,26 @@ export async function reviewRpSubmission({
   rp,
   favor,
   note,
+  expectedUpdatedAt,
 }) {
-  return supabase.rpc("review_rp_submission", {
+  return supabase.rpc("review_rp_submission_checked", {
     p_submission_id: submissionId,
     p_status: status,
     p_rp: rp,
     p_favor: favor,
     p_note: note,
+    p_expected_updated_at: expectedUpdatedAt,
   });
+}
+
+export function supersedeRpSubmission({ submissionId, replacementId, note, expectedUpdatedAt }) {
+  return supabase.rpc("supersede_rp_submission", {
+    p_submission_id: submissionId, p_replacement_id: replacementId,
+    p_note: note, p_expected_updated_at: expectedUpdatedAt,
+  });
+}
+
+export function getRpSubmissionEvents(submissionId) {
+  return supabase.from("rp_submission_events").select("id, previous_data, next_data, changed_at")
+    .eq("submission_id", submissionId).order("id", { ascending: false });
 }

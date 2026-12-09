@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { EmptyState } from "../../components/ui/EmptyState";
 import { formatNumber } from "./utils";
+import { CharacterConditions } from "./CharacterConditions";
 
 function Inventory({ items, loading }) {
   if (loading) return <p className="muted">กำลังโหลด...</p>;
@@ -114,6 +115,7 @@ export function CharacterDetail({
   onSpecialAppointment,
   npcAcquaintances = [],
   onManageNpcAcquaintances,
+  onConditionsSaved,
 }) {
   if (!character) {
     return (
@@ -244,6 +246,7 @@ export function CharacterDetail({
       </section>
 
       <div className="detail-sections">
+        <CharacterConditions key={character.id} characterId={character.id} onSaved={onConditionsSaved} />
         <section className="sub-card">
           <div className="section-heading">
             <div>

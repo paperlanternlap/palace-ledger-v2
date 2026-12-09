@@ -217,6 +217,7 @@ function StaffApp({ staff, user }) {
               onDemote: () => setShowDemotion(true),
               onSpecialAppointment: () => setShowSpecialAppointment(true),
               onManageNpcAcquaintances: () => setShowNpcAcquaintance(true),
+              onConditionsSaved: () => selectCharacter(selectedCharacter),
             },
           }}
         />

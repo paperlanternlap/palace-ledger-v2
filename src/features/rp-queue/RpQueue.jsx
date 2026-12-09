@@ -18,6 +18,8 @@ import {
   getRpSubmissions,
   getRpRewardGuidelines,
   reviewRpSubmission,
+  supersedeRpSubmission,
+  getRpSubmissionEvents,
 } from "./rpQueueService";
 import { CreateSubmissionModal } from "./CreateSubmissionModal";
 
@@ -26,6 +28,7 @@ const filters = [
   { id: "revision", label: "ส่งกลับแก้ไข" },
   { id: "approved", label: "อนุมัติแล้ว" },
   { id: "rejected", label: "ไม่ผ่าน" },
+  { id: "superseded", label: "แทนที่แล้ว" },
   { id: "all", label: "ทั้งหมด" },
 ];
 
@@ -34,6 +37,7 @@ const statusLabels = {
   revision: "ส่งกลับแก้ไข",
   approved: "อนุมัติแล้ว",
   rejected: "ไม่ผ่าน",
+  superseded: "แทนที่ด้วยรายการใหม่แล้ว",
 };
 
 const rewardGuidelines = {
@@ -108,13 +112,42 @@ function SubmissionList({
   );
 }
 
-function ReviewPanel({ submission, onReviewed, guidelines }) {
+function SubmissionEvents({ submissionId }) {
+  const [events, setEvents] = useState(null);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    let active = true;
+    getRpSubmissionEvents(submissionId).then(({ data, error: loadError }) => {
+      if (!active) return;
+      if (loadError) setError("โหลดประวัติไม่ได้ กรุณาตรวจการติดตั้งระบบส่งงานแก้ไข");
+      else setEvents(data || []);
+    }).catch(() => { if (active) setError("เชื่อมต่อไม่ได้"); });
+    return () => { active = false; };
+  }, [submissionId]);
+  return <div className="rp-event-list">
+    {error ? <p role="alert">{error}</p> : events === null ? <p>กำลังโหลด…</p>
+      : !events.length ? <p>ยังไม่มีประวัติการเปลี่ยนแปลง</p> : events.map((event) => (
+        <article key={event.id}>
+          <strong>{statusLabels[event.previous_data.status]} → {statusLabels[event.next_data.status]}</strong>
+          <time>{new Date(event.changed_at).toLocaleString("th-TH")}</time>
+          <a href={event.previous_data.role_url} target="_blank" rel="noreferrer">ลิงก์ก่อนแก้ไข</a>
+          {event.previous_data.staff_note && <p>เหตุผลเดิม: {event.previous_data.staff_note}</p>}
+          {event.next_data.staff_note && <p>หมายเหตุ: {event.next_data.staff_note}</p>}
+          {event.next_data.superseded_by && <p>แทนที่ด้วยรายการ #{event.next_data.superseded_by}</p>}
+        </article>
+      ))}
+  </div>;
+}
+
+function ReviewPanel({ submission, onReviewed, guidelines, submissions }) {
   const recommendation = suggestedReward(submission, guidelines);
   const [rp, setRp] = useState(recommendation.rp);
   const [favor, setFavor] = useState(recommendation.favor);
   const [note, setNote] = useState(submission?.staff_note || "");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const [replacementId, setReplacementId] = useState("");
+  const [showHistory, setShowHistory] = useState(false);
 
   if (!submission) {
     return (
@@ -127,6 +160,7 @@ function ReviewPanel({ submission, onReviewed, guidelines }) {
   }
 
   async function submitReview(status) {
+    if (submitting) return;
     if (status !== "approved" && !note.trim()) {
       setError("กรุณาระบุเหตุผลก่อนส่งกลับหรือไม่อนุมัติ");
       return;
@@ -134,20 +168,43 @@ function ReviewPanel({ submission, onReviewed, guidelines }) {
 
     setSubmitting(true);
     setError("");
-    const { error: reviewError } = await reviewRpSubmission({
-      submissionId: submission.id,
-      status,
-      rp: Number(rp) || 0,
-      favor: Number(favor) || 0,
-      note: note.trim(),
-    });
-    setSubmitting(false);
+    let reviewError;
+    try {
+      const result = await reviewRpSubmission({
+        submissionId: submission.id,
+        status,
+        rp: Number(rp) || 0,
+        favor: Number(favor) || 0,
+        note: note.trim(),
+        expectedUpdatedAt: submission.updated_at,
+      });
+      reviewError = result.error;
+    } catch { reviewError = { message: "เชื่อมต่อไม่ได้ กรุณาโหลดคิวใหม่เพื่อตรวจผลก่อนลองอีกครั้ง" }; }
+    finally { setSubmitting(false); }
 
     if (reviewError) {
-      setError(reviewError.message || "บันทึกผลตรวจไม่สำเร็จ");
+      setError(reviewError.message?.includes("reload") ? "รายการเปลี่ยนแล้ว กรุณาโหลดคิวใหม่ก่อนตรวจ"
+        : reviewError.code === "PGRST202" ? "กรุณาติดตั้ง SQL ระบบส่งงานแก้ไขก่อนตรวจ" : reviewError.message || "บันทึกผลตรวจไม่สำเร็จ");
       return;
     }
     onReviewed();
+  }
+
+  const closed = ["approved", "superseded"].includes(submission.status);
+  const replacements = submissions.filter((entry) => entry.id !== submission.id
+    && entry.character_id === submission.character_id && ["pending", "revision", "approved"].includes(entry.status));
+
+  async function closeDuplicate() {
+    if (!replacementId || !note.trim() || submitting) return;
+    setSubmitting(true); setError("");
+    try {
+      const { error: closeError } = await supersedeRpSubmission({ submissionId: submission.id,
+        replacementId: Number(replacementId), note: note.trim(), expectedUpdatedAt: submission.updated_at });
+      if (closeError) setError(closeError.message?.includes("reload") ? "รายการเปลี่ยนแล้ว กรุณาโหลดคิวใหม่"
+        : "ปิดรายการไม่ได้ กรุณาตรวจการติดตั้งระบบและเลือกรายการที่ยังไม่ถูกปิดแทนที่");
+      else onReviewed();
+    } catch { setError("เชื่อมต่อไม่ได้ กรุณาลองใหม่"); }
+    finally { setSubmitting(false); }
   }
 
   return (
@@ -190,6 +247,11 @@ function ReviewPanel({ submission, onReviewed, guidelines }) {
         </div>
       </div>
 
+      <details className="rp-event-history" onToggle={(event) => setShowHistory(event.currentTarget.open)}>
+        <summary>ประวัติรายการ #{submission.id}</summary>
+        {showHistory && <SubmissionEvents submissionId={submission.id} />}
+      </details>
+
       {submission.player_note && (
         <div className="player-note">
           <span>หมายเหตุจากผู้เล่น</span>
@@ -197,7 +259,11 @@ function ReviewPanel({ submission, onReviewed, guidelines }) {
         </div>
       )}
 
-      <div className="review-form">
+      {closed ? <p className="player-note">{submission.status === "superseded"
+        ? `ปิดแล้ว · แทนที่ด้วยรายการ #${submission.superseded_by} · ไม่มีการให้คะแนนเพิ่ม`
+        : `อนุมัติแล้ว · ${submission.awarded_rp} RP · ${submission.awarded_favor} โปรดปราน`}
+        {submission.staff_note && <span>{submission.staff_note}</span>}
+      </p> : <div className="review-form">
         <p className="player-note">
           ค่าแนะนำเริ่มต้นตามประเภทผลงาน ปรับได้ตามคุณภาพและผลที่เกิดขึ้นจริง
           {recommendation.note ? ` · ${recommendation.note}` : ""}
@@ -261,7 +327,21 @@ function ReviewPanel({ submission, onReviewed, guidelines }) {
             <Check size={16} /> อนุมัติและให้คะแนน
           </button>
         </div>
-      </div>
+        <details className="rp-duplicate-tools">
+          <summary>ปิดรายการซ้ำ</summary>
+          <label>แทนที่ด้วยผลงานของตัวละครเดียวกัน
+            <select value={replacementId} disabled={submitting} onChange={(event) => setReplacementId(event.target.value)}>
+              <option value="">เลือกรายการที่ใช้ตรวจต่อ</option>
+              {replacements.map((entry) => <option key={entry.id} value={entry.id}>
+                #{entry.id} · {entry.submission_type} · {statusLabels[entry.status]} · {new Date(entry.submitted_at).toLocaleDateString("th-TH")}
+              </option>)}
+            </select>
+          </label>
+          {replacementId && <a href={replacements.find((entry) => String(entry.id) === replacementId)?.role_url} target="_blank" rel="noreferrer">เปิดลิงก์รายการที่เลือก</a>}
+          <p>ระบุเหตุผลในหมายเหตุด้านบน รายการนี้จะถูกซ่อนจากผู้เล่นและไม่ให้คะแนน</p>
+          <button type="button" className="secondary-button" disabled={submitting || !replacementId || !note.trim()} onClick={closeDuplicate}>ปิดเป็นรายการที่ถูกแทนที่</button>
+        </details>
+      </div>}
     </section>
   );
 }
@@ -422,6 +502,7 @@ export function RpQueue() {
           key={selected?.id || "empty"}
           submission={selected}
           guidelines={guidelines}
+          submissions={submissions}
           onReviewed={() => loadQueue(null, false)}
         />
       </section>

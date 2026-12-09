@@ -534,3 +534,11 @@
     justify-content: center;
   }
 }
+.rp-event-history, .rp-duplicate-tools { padding: 12px 0; border-top: 1px solid var(--line); font-size: 12px; }
+.rp-event-history summary, .rp-duplicate-tools summary { cursor: pointer; color: var(--muted); }
+.rp-event-list article { display: grid; gap: 5px; padding: 10px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.rp-event-list time { color: var(--muted); font-variant-numeric: tabular-nums; }
+.rp-event-list p, .rp-duplicate-tools p { margin: 5px 0; white-space: pre-wrap; }
+.rp-duplicate-tools label { display: grid; gap: 6px; margin-top: 10px; }
+.rp-duplicate-tools select { width: 100%; padding: 8px; border: 1px solid var(--line); border-radius: 7px; background: var(--paper); }
+.queue-status.superseded { color: var(--status-closed); background: var(--status-closed-bg); }
