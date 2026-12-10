@@ -21,6 +21,9 @@ import { useListPagination } from "../../components/ui/useListPagination";
 import { CreateItemRequestModal } from "./CreateItemRequestModal";
 import {
   getItemUseRequests,
+  sendItemTargetNotice,
+  setBypassTaster,
+  setItemUseRoll,
   reviewItemUseRequest,
   setItemRequestTaskStatus,
 } from "./itemRequestService";
@@ -142,6 +145,136 @@ function DetailField({ label, children, wide = false }) {
   );
 }
 
+const severityLabels = ["ป้องกันตัว", "เบา", "กลาง", "หนัก"];
+
+const useRollLabels = { success: "สำเร็จ", failure: "พลาด → ปล่อยข่าวลือย้อนถึงผู้สั่ง", critical_failure: "พลาดร้ายแรง" };
+
+function UseRollPanel({ request, onChanged }) {
+  const base = request.item?.severity >= 3 ? 45 : 60;
+  const [percent, setPercent] = useState(request.use_roll_percent || base);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  async function send() {
+    setBusy(true);
+    setError("");
+    const { error: rollError } = await setItemUseRoll(request.id, Number(percent));
+    setBusy(false);
+    if (rollError) {
+      setError(rollError.message || "บันทึกไม่สำเร็จ");
+      return;
+    }
+    onChanged(request.id, true);
+  }
+
+  return (
+    <div className="request-target-notice">
+      <div className="request-section-title">
+        <div><h3>ทอยตอนใช้</h3></div>
+        <span>
+          {request.use_roll != null
+            ? `ผู้เล่นทอยได้ ${request.use_roll} · ${useRollLabels[request.use_roll_result]}`
+            : request.use_roll_percent ? `รอผู้เล่นทอย (${request.use_roll_percent}%)` : "ยังไม่ได้ให้ทอย"}
+        </span>
+      </div>
+      {request.use_roll == null && (
+        <>
+          <p className="target-hint">
+            พื้นฐาน {base}% · เข้าถึงดี +10 ถึง +15 · เป้าหมายป้องกันบางส่วน −10 ถึง −20 · ผู้ลงมือถนัดงาน บวกเพิ่มได้ · ตั้งแล้วผู้เล่นกดทอยเองในการ์ดคำร้อง
+          </p>
+          <div className="target-actions">
+            <label>
+              โอกาสผ่าน (%)
+              <input type="number" min={5} max={95} value={percent} onChange={(event) => setPercent(event.target.value)} />
+            </label>
+            <button type="button" className="primary-button" disabled={busy} onClick={send}>
+              {request.use_roll_percent ? "แก้โอกาส" : "ให้ผู้เล่นทอย"}
+            </button>
+          </div>
+          {error && <p className="form-error">{error}</p>}
+        </>
+      )}
+    </div>
+  );
+}
+
+function TargetNoticePanel({ request, onChanged }) {
+  const [text, setText] = useState(request.target_notice || "");
+  const [hours, setHours] = useState(24);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const options = request.item?.target_outcomes || [];
+
+  async function send() {
+    if (!text.trim()) {
+      setError("เขียนเบาะแสที่เป้าหมายจะเห็นก่อน");
+      return;
+    }
+    setBusy(true);
+    setError("");
+    const { error: sendError } = await sendItemTargetNotice(request.id, text.trim(), Number(hours) || 24);
+    setBusy(false);
+    if (sendError) {
+      setError(sendError.message || "ส่งไม่สำเร็จ");
+      return;
+    }
+    onChanged(request.id, true);
+  }
+
+  return (
+    <div className="request-target-notice">
+      <div className="request-section-title">
+        <div><h3>แจ้งเป้าหมาย</h3></div>
+        <span>
+          {request.target_status === "answered"
+            ? "เป้าหมายตอบแล้ว"
+            : request.target_status === "pending"
+              ? `รอตอบ ถึง ${new Date(request.target_deadline).toLocaleString("th-TH")}`
+              : "ยังไม่ได้แจ้ง"}
+        </span>
+      </div>
+      {request.target_status === "answered" ? (
+        <p className="target-choice">
+          ผล: <b>{request.target_choice}</b>
+          {request.defense_result && <small> · {request.defense_result}</small>}
+          {request.fate_required && (
+            <strong className="fate-line">
+              {request.fate_choice === "death" ? " · ชะตา: ตัวละครเสียชีวิต" : request.fate_choice === "exile" ? " · ชะตา: ป่วยซมจนถูกส่งออกจากวัง" : request.fate_choice === "survive" ? " · ชะตา: ไม่เปิดรับผลถาวร (ป่วยหนักแต่รอด)" : " · รอเจ้าของตัวละครเลือกชะตา"}
+            </strong>
+          )}
+        </p>
+      ) : (
+        <>
+          <p className="target-hint">
+            แจ้งเมื่อทอยสำเร็จและการป้องกันของเป้าหมายไม่ได้ขวางไว้ · เป้าหมายจะไม่เห็นชื่อผู้สั่งหรือชื่อของ
+            {options.length > 0 ? ` · ผลที่เลือกได้: ${options.join(" / ")}` : " · ของชิ้นนี้ไม่มีผลให้เลือก เป้าหมายกดรับทราบ"}
+          </p>
+          <label className="target-bypass">
+            <input type="checkbox" defaultChecked={request.bypass_taster}
+              onChange={async (event) => {
+                const { error: bypassError } = await setBypassTaster(request.id, event.target.checked);
+                if (bypassError) setError(bypassError.message || "บันทึกไม่สำเร็จ");
+              }} />
+            ผู้ลงมือเข้าถึงผ่านผู้ตรวจพิษของเป้าหมาย (ผู้ตรวจพิษไม่ช่วยป้องกัน)
+          </label>
+          <textarea rows={2} value={text} placeholder="เช่น แป้งทาหน้าวันนี้กลิ่นแปลกไปจากเดิม"
+            onChange={(event) => setText(event.target.value)} />
+          <div className="target-actions">
+            <label>
+              ให้เวลาตอบ (ชั่วโมง)
+              <input type="number" min={1} value={hours} onChange={(event) => setHours(event.target.value)} />
+            </label>
+            <button type="button" className="primary-button" disabled={busy} onClick={send}>
+              {request.target_status === "pending" ? "ส่งใหม่" : "ส่งให้เป้าหมาย"}
+            </button>
+          </div>
+          {error && <p className="form-error">{error}</p>}
+        </>
+      )}
+    </div>
+  );
+}
+
 function RequestDetail({ request, onChanged }) {
   const [note, setNote] = useState(request?.staff_note || "");
   const [busy, setBusy] = useState(false);
@@ -226,7 +359,14 @@ function RequestDetail({ request, onChanged }) {
               </span>
             )}
           </div>
-          <h2>{request.item?.name || "ไม่พบไอเท็ม"}</h2>
+          <h2>
+            {request.item?.name || "ไม่พบไอเท็ม"}
+            {request.item?.severity != null && (
+              <span className={`severity-badge is-${request.item.severity}`}>
+                ระดับ {request.item.severity} · {severityLabels[request.item.severity]}
+              </span>
+            )}
+          </h2>
           <p>
             {request.requester?.character_name || "ไม่พบตัวละคร"} · ผู้เล่น{" "}
             {request.requester?.player_name || "—"}
@@ -255,6 +395,11 @@ function RequestDetail({ request, onChanged }) {
         <DetailField label="ผลที่ต้องการ" wide>
           {request.desired_effect}
         </DetailField>
+        {request.access_method && (
+          <DetailField label="ทางเข้าถึงตัวเป้าหมาย" wide>
+            {request.access_method}
+          </DetailField>
+        )}
         {request.details && (
           <DetailField label="รายละเอียดแผน" wide>
             {request.details}
@@ -271,6 +416,14 @@ function RequestDetail({ request, onChanged }) {
         >
           เปิดโรลหรือหลักฐาน <ExternalLink size={14} />
         </a>
+      )}
+
+      {request.item?.requires_roll && (
+        <UseRollPanel key={`roll-${request.id}`} request={request} onChanged={onChanged} />
+      )}
+
+      {request.target?.id && request.request_type !== "self" && request.target.id !== request.requester?.id && (
+        <TargetNoticePanel key={request.id} request={request} onChanged={onChanged} />
       )}
 
       <div className="request-checklist">

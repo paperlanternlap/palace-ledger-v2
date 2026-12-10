@@ -16,6 +16,7 @@ import {
 import { EmptyState } from "../../components/ui/EmptyState";
 import { formatNumber } from "./utils";
 import { CharacterConditions } from "./CharacterConditions";
+import { ResidenceEditor } from "./ResidenceEditor";
 
 function Inventory({ items, loading }) {
   if (loading) return <p className="muted">กำลังโหลด...</p>;
@@ -156,9 +157,7 @@ export function CharacterDetail({
             <span className="inline-flex items-baseline gap-1">
               ตำแหน่ง: <strong>{character.position || "—"}</strong>
             </span>
-            <span className="inline-flex items-baseline gap-1">
-              ตำหนัก: <strong>{character.palace || "—"}</strong>
-            </span>
+            <ResidenceEditor key={character.id} character={character} onSaved={onConditionsSaved} />
           </div>
         </div>
 

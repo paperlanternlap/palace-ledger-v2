@@ -6,7 +6,11 @@ export function getItemUseRequests() {
     .select(`
       id, status, quantity, request_type, actor_name, use_channel,
       desired_effect, details, role_url, secrecy_level, item_reserved,
-      staff_note, submitted_at,
+      staff_note, submitted_at, access_method,
+      target_status, target_notice, target_choice, target_deadline,
+      bypass_taster, defense_roll, defense_result,
+      use_roll_percent, use_roll, use_roll_result,
+      fate_required, fate_choice,
       requester:characters!item_use_requests_requester_character_id_fkey (
         id,
         character_name,
@@ -22,7 +26,9 @@ export function getItemUseRequests() {
       item:items (
         id,
         name,
-        requires_roll
+        requires_roll,
+        severity,
+        target_outcomes
       ),
       tasks:item_request_tasks (
         id,
@@ -86,4 +92,23 @@ export function reviewItemUseRequest(requestId, status, staffNote) {
     p_status: status,
     p_staff_note: staffNote || null,
   });
+}
+
+export function sendItemTargetNotice(requestId, notice, hours) {
+  return supabase.rpc("send_item_target_notice", {
+    p_request_id: requestId,
+    p_notice: notice,
+    p_hours: hours,
+  });
+}
+
+export function setBypassTaster(requestId, bypass) {
+  return supabase.rpc("set_item_request_bypass_taster", {
+    p_request_id: requestId,
+    p_bypass: bypass,
+  });
+}
+
+export function setItemUseRoll(requestId, percent) {
+  return supabase.rpc("set_item_use_roll", { p_request_id: requestId, p_percent: percent });
 }

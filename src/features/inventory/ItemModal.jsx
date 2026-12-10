@@ -16,6 +16,8 @@ import {
   normalizeItemTasks as normalizeTasks,
 } from "./itemFormConfig";
 
+const RANK_GROUPS = ["ฮองเฮา", "ขั้น 1 ซื่อฟูเหริน", "ขั้น 2 จิ่วผิน", "ขั้น 3–5", "ขั้น 6–8"];
+
 function AcquisitionFields({ value, onChange, sectionNumber, fulfillmentType }) {
   const [channels, setChannels] = useState([]);
   const set = (field, nextValue) => {
@@ -110,6 +112,25 @@ function AcquisitionFields({ value, onChange, sectionNumber, fulfillmentType }) 
           />
           <small>เป็นเงื่อนไขก่อนแลก ไม่ใช่แต้มที่ระบบหักเป็นราคา</small>
         </label>
+        <fieldset className="rank-groups-field">
+          <legend>ขั้นที่ซื้อได้ (ไม่เลือก = ทุกขั้น)</legend>
+          {RANK_GROUPS.map((group) => (
+            <label key={group} className="checkbox-row">
+              <input
+                type="checkbox"
+                checked={(value.allowedRankGroups || []).includes(group)}
+                onChange={(event) => set(
+                  "allowedRankGroups",
+                  event.target.checked
+                    ? [...(value.allowedRankGroups || []), group]
+                    : (value.allowedRankGroups || []).filter((g) => g !== group),
+                )}
+              />
+              {group}
+            </label>
+          ))}
+          <small>ใช้กับชุดสีตามขั้น ร้านจะซ่อนของจากขั้นที่ไม่มีสิทธิ์</small>
+        </fieldset>
       </div>
       {value.acquisitionType === "external_legal" && (
         <div className="create-item-route-note">
@@ -658,6 +679,7 @@ export function EditItemModal({ item, onClose, onSaved }) {
     acquisitionRequiresRoll: Boolean(item.acquisition_requires_roll),
     acquisitionSuccessPercent: item.acquisition_success_percent || 70,
     minimumFavor: item.minimum_favor || 0,
+    allowedRankGroups: item.allowed_rank_groups || [],
     commandFavorThreshold: item.command_favor_threshold || 20,
     fulfillmentDaysMin: item.fulfillment_days_min || 0,
     fulfillmentDaysMax: item.fulfillment_days_max ?? 1,
