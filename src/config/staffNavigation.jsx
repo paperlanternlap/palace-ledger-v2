@@ -1,7 +1,9 @@
 import {
+  BookOpen,
   ClipboardList,
   Compass,
   FileText,
+  Handshake,
   Gift,
   Home,
   ScrollText,
@@ -18,7 +20,9 @@ export const STAFF_NAV_ITEMS = [
   { id: "acquisition-requests", label: "คำร้องจัดหา", title: "คำร้องจัดหาไอเท็ม", icon: ShoppingBasket },
   { id: "exploration-missions", label: "ภารกิจสำรวจ", title: "ภารกิจสำรวจ", icon: Compass },
   { id: "exploration-map", label: "แผนที่", title: "แผนที่และพื้นที่สำรวจ", icon: Compass },
+  { id: "story", label: "เนื้อเรื่อง", title: "เนื้อเรื่องและบทแนะนำ", icon: BookOpen },
   { id: "inventory", label: "คลังไอเท็ม", title: "คลังไอเท็ม", icon: Gift },
+  { id: "npc-relationships", label: "ความสัมพันธ์ NPC", title: "ความสัมพันธ์กับ NPC ผู้ขาย", icon: Handshake },
   { id: "followers", label: "ผู้ติดตาม", title: "จัดการผู้ติดตาม", icon: UserRoundCheck },
   { label: "ประวัติ", icon: FileText, disabled: true },
 ];

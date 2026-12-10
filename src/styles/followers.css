@@ -2042,3 +2042,31 @@
     justify-content: center;
   }
 }
+
+/* ระดับ ที่มา และนิสัยของผู้ติดตาม */
+.follower-tier { display: inline-block; margin-left: 4px; padding: 0 6px; border-radius: 999px; font-style: normal; font-size: 11px; font-weight: 700; vertical-align: middle; background: #efe7db; color: #6f665e; }
+.follower-tier.tier-sr { background: var(--green-soft); color: var(--jade-dark); }
+.follower-tier.tier-ssr { background: #f6e3b4; color: #7a5410; }
+.follower-tier.tier-meta { background: var(--wine); color: white; }
+.follower-traits { display: flex; flex-direction: column; gap: 6px; margin: 12px 0; }
+.follower-traits p { margin: 0; padding: 8px 10px; border-radius: 8px; background: #f7f1e8; font-size: 13px; line-height: 1.6; color: var(--ink); }
+.follower-traits b { margin-right: 6px; color: var(--wine-dark); }
+.follower-traits .follower-informant { background: var(--status-wait-bg); }
+.follower-status.retired { background: var(--status-closed-bg); color: var(--status-closed); }
+
+.drop-table .drop-row { display: grid; grid-template-columns: 64px 64px minmax(140px, 1.2fr) 64px minmax(160px, 2fr) auto; gap: 6px; align-items: center; margin-top: 6px; }
+.drop-table .drop-head { font-size: 12px; opacity: 0.7; }
+.drop-table .drop-actions { display: flex; gap: 4px; }
+.mission-drop-suggestion button { margin-top: 6px; }
+
+.follower-trait-list { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 6px; }
+.follower-trait-list li { padding: 6px 8px; border-radius: 8px; background: rgba(0,0,0,0.03); font-size: 13px; }
+.follower-trait-list li.talent b { color: #3f7a4a; }
+.follower-trait-list li.flaw b { color: #a2453b; }
+.follower-trait-list li.active { outline: 1px solid currentColor; }
+.follower-trait-list li.flaw.active { background: rgba(162,69,59,0.08); }
+.follower-trait-list li.talent.active { background: rgba(63,122,74,0.08); }
+.follower-trait-list em { font-style: normal; opacity: 0.75; font-size: 12px; }
+.follower-trait-list small { display: block; opacity: 0.75; margin-top: 2px; }
+.follower-trait-empty { font-size: 12px; opacity: 0.7; margin: 0; }
+.mission-flaw-alert { border-left: 3px solid #a2453b; }

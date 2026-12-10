@@ -25,13 +25,32 @@ import {
   releaseFollower,
 } from "./followerService";
 import { FollowerLocationManager } from "./FollowerLocationManager";
+import { FollowerTraitList } from "./FollowerTraitList";
 
 const statusLabels = {
   available: "พร้อมรับสมัคร",
   assigned: "มีเจ้าของแล้ว",
   on_mission: "ออกภารกิจ",
   unavailable: "ใช้งานไม่ได้",
+  retired: "คืนวังแล้ว",
 };
+
+const sourceLabels = {
+  shop: "จากร้าน",
+  retinue: "ประจำตำแหน่ง",
+  event: "จากเหตุการณ์",
+};
+
+const slotLabels = {
+  maid: "นางกำนัล",
+  eunuch: "ขันที",
+  guard: "องครักษ์",
+};
+
+function TierBadge({ tier }) {
+  if (!tier) return null;
+  return <em className={`follower-tier tier-${tier.toLowerCase()}`}>{tier}</em>;
+}
 
 const typeLabels = {
   close_maid: "นางกำนัลใกล้ชิด",
@@ -47,6 +66,29 @@ const typeLabels = {
   courier: "คนส่งของ",
   ritual_attendant: "ผู้ดูแลงานพิธี",
   other: "อื่น ๆ",
+  observant_maid: "นางกำนัลช่างสังเกต",
+  seamstress: "นางกำนัลช่างเย็บถัก",
+  devout_maid: "นางกำนัลศรัทธา",
+  young_eunuch: "ขันทีเด็กหูไว",
+  literate_eunuch: "ขันทีหนุ่มรู้หนังสือ",
+  veteran: "ทหารผ่านศึก",
+  physician_aide: "ผู้ช่วยหมอ",
+  cook: "คนครัวห้องเครื่อง",
+  temple: "สาวใช้หรือนักบวชวัด",
+  craftsman: "ช่างไม้ / ช่างขุด",
+  messenger: "คนส่งสาร",
+  child: "เด็กรับใช้",
+  lady_in_waiting: "นางกำนัลรับใช้ใกล้ชิด",
+  food_taster: "นางกำนัลตรวจพิษ",
+  kitchen_maid: "นางกำนัลห้องเครื่องประจำตำหนัก",
+  messenger_maid: "นางกำนัลส่งสาร",
+  incense_maid: "นางกำนัลดูแลเครื่องหอม",
+  senior_eunuch: "ขันทีรับใช้ใกล้ชิด",
+  courier_eunuch: "ขันทีส่งของ",
+  gate_eunuch: "ขันทีเฝ้าประตูตำหนัก",
+  ledger_eunuch: "ขันทีดูแลบัญชีตำหนัก",
+  escort_guard: "องครักษ์คุ้มกันขบวน",
+  post_guard: "องครักษ์เฝ้าตำหนัก",
 };
 
 const talentGroupDefinitions = [
@@ -124,9 +166,12 @@ function FollowerList({ followers, selectedId, loading, onSelect }) {
             </div>
           )}
           <span>
-            <strong>{follower.name}</strong>
+            <strong>
+              {follower.name} <TierBadge tier={follower.tier} />
+            </strong>
             <small>
               {typeLabels[follower.follower_type] || follower.follower_type}
+              {follower.source ? ` · ${sourceLabels[follower.source] || follower.source}` : ""}
             </small>
             <small>
               {follower.owner?.character_name
@@ -186,7 +231,9 @@ function FollowerDetail({ follower, busy, onAssign, onEdit, onRelease }) {
           <span className={`follower-status ${follower.view_status}`}>
             {statusLabels[follower.view_status] || follower.status}
           </span>
-          <h2>{follower.name}</h2>
+          <h2>
+            {follower.name} <TierBadge tier={follower.tier} />
+          </h2>
           <p>
             {typeLabels[follower.follower_type] || follower.follower_type}
           </p>
@@ -209,13 +256,88 @@ function FollowerDetail({ follower, busy, onAssign, onEdit, onRelease }) {
           <span>ราคาแต้ม</span>
           <strong>{Number(follower.cost || 0).toLocaleString("th-TH")}</strong>
         </div>
+        {follower.source && (
+          <div>
+            <span>ที่มา</span>
+            <strong>{sourceLabels[follower.source] || follower.source}</strong>
+          </div>
+        )}
+        {follower.slot_kind && (
+          <div>
+            <span>slot</span>
+            <strong>{slotLabels[follower.slot_kind] || follower.slot_kind}</strong>
+          </div>
+        )}
+        <div>
+          <span>ออกนอกวัง</span>
+          <strong>
+            {follower.can_leave_palace
+              ? `${follower.leave_days_per_week || 0} วัน/สัปดาห์`
+              : "ไม่ได้"}
+          </strong>
+        </div>
+        {follower.available_from_week && (
+          <div>
+            <span>เปิดขาย</span>
+            <strong>สัปดาห์ {follower.available_from_week}</strong>
+          </div>
+        )}
+      </div>
+
+      {(follower.appearance || follower.personality || follower.daily_duty || follower.backstory) && (
+        <div className="follower-traits">
+          {follower.appearance && <p><b>รูปลักษณ์</b> {follower.appearance}</p>}
+          {follower.personality && <p><b>นิสัย</b> {follower.personality}</p>}
+          {follower.daily_duty && <p><b>งานประจำวัน</b> {follower.daily_duty}</p>}
+          {follower.backstory && <p><b>ความเป็นมา</b> {follower.backstory}</p>}
+        </div>
+      )}
+
+      {(follower.strength || follower.weakness || follower.palace_informant) && (
+        <div className="follower-traits">
+          {follower.strength && <p><b>จุดเด่น</b> {follower.strength}</p>}
+          {follower.weakness && <p><b>ข้อเสีย</b> {follower.weakness}</p>}
+          {follower.palace_informant && (
+            <p className="follower-informant">
+              <b>หูตาของวัง</b> วังจัดคนนี้มาให้ เรื่องลับที่ส่งไปทำรั่วถึงเบื้องบนได้ง่ายกว่าคนที่ซื้อมาเอง
+            </p>
+          )}
+        </div>
+      )}
+
+      <div className="follower-tag-group">
+        <div>
+          <MapPin size={16} />
+          <strong>โบนัสรายจุด</strong>
+        </div>
+        <div>
+          {follower.bonuses?.length ? (
+            [...follower.bonuses]
+              .sort((a, b) => b.bonus_percent - a.bonus_percent)
+              .map((bonus) => (
+                <span
+                  key={bonus.location?.id}
+                  className={bonus.bonus_percent < 0 ? "negative" : "positive"}
+                >
+                  {bonus.location?.map_label ? `(${bonus.location.map_label}) ` : ""}
+                  {bonus.location?.short_name || bonus.location?.name}{" "}
+                  <b>
+                    {bonus.bonus_percent > 0 ? "+" : ""}
+                    {bonus.bonus_percent}%
+                  </b>
+                </span>
+              ))
+          ) : (
+            <small>ยังไม่มีโบนัสรายจุด</small>
+          )}
+        </div>
       </div>
 
       <div className="follower-capabilities">
         <div className="follower-tag-group">
           <div>
             <BrainCircuit size={16} />
-            <strong>Talent สำรวจ</strong>
+            <strong>ทักษะ / ข้อเสีย</strong>
           </div>
           <div>
             {follower.talents?.length ? (
@@ -231,9 +353,8 @@ function FollowerDetail({ follower, busy, onAssign, onEdit, onRelease }) {
                   </b>
                 </span>
               ))
-            ) : (
-              <small>ยังไม่ได้กำหนด Talent</small>
-            )}
+            ) : null}
+            <FollowerTraitList traits={follower.traits} />
           </div>
         </div>
         <TagGroup
@@ -287,6 +408,7 @@ export function FollowerManager() {
   const [followers, setFollowers] = useState([]);
   const [selected, setSelected] = useState(null);
   const [filter, setFilter] = useState("all");
+  const [sourceFilter, setSourceFilter] = useState("all");
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -328,7 +450,10 @@ export function FollowerManager() {
     const keyword = search.trim().toLocaleLowerCase("th");
     return followers.filter((follower) => {
       const matchesFilter =
-        filter === "all" || follower.view_status === filter;
+        (filter === "all"
+          ? follower.view_status !== "retired"
+          : follower.view_status === filter) &&
+        (sourceFilter === "all" || follower.source === sourceFilter);
       const text = [
         follower.name,
         typeLabels[follower.follower_type],
@@ -345,7 +470,7 @@ export function FollowerManager() {
         .toLocaleLowerCase("th");
       return matchesFilter && (!keyword || text.includes(keyword));
     });
-  }, [filter, followers, search]);
+  }, [filter, sourceFilter, followers, search]);
 
   const overview = useMemo(() => {
     const statusCount = (status) =>
@@ -372,11 +497,12 @@ export function FollowerManager() {
     }, {});
 
     return {
-      total: followers.length,
+      total: followers.length - statusCount("retired"),
       available: statusCount("available"),
       assigned: statusCount("assigned"),
       onMission: statusCount("on_mission"),
       unavailable: statusCount("unavailable"),
+      retired: statusCount("retired"),
       talentGroups: Object.values(talentCounts)
         .sort((a, b) => b.count - a.count)
         .reduce((groups, talent) => {
@@ -398,7 +524,7 @@ export function FollowerManager() {
   const followerPages = useListPagination(
     filteredFollowers,
     5,
-    `${filter}|${search}`,
+    `${filter}|${sourceFilter}|${search}`,
   );
 
   async function handleRelease(follower) {
@@ -468,6 +594,22 @@ export function FollowerManager() {
                   <option value="assigned">มีเจ้าของแล้ว ({overview.assigned})</option>
                   <option value="on_mission">กำลังสำรวจ ({overview.onMission})</option>
                   <option value="unavailable">ใช้งานไม่ได้ ({overview.unavailable})</option>
+                  <option value="retired">คืนวังแล้ว ({overview.retired})</option>
+                </select>
+              </label>
+              <label className="follower-status-filter">
+                <span>ที่มา</span>
+                <select
+                  value={sourceFilter}
+                  onChange={(event) => {
+                    setSourceFilter(event.target.value);
+                    setSelected(null);
+                  }}
+                >
+                  <option value="all">ทุกที่มา</option>
+                  <option value="shop">จากร้าน</option>
+                  <option value="retinue">ประจำตำแหน่ง</option>
+                  <option value="event">จากเหตุการณ์</option>
                 </select>
               </label>
               <button

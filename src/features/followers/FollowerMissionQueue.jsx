@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { CheckCircle2, Compass, Package, Sparkles, XCircle } from "lucide-react";
+import { FollowerTraitList } from "./FollowerTraitList";
 import { ListPagination } from "../../components/ui/ListPagination";
 import { useListPagination } from "../../components/ui/useListPagination";
 import {
@@ -7,6 +8,10 @@ import {
   getFollowerExplorations,
   getFollowerRewardItems,
   getExplorationLocationNotes,
+  getExplorationDrops,
+  findDropForRoll,
+  getFollowerTraitMap,
+  flawEffectLabels,
   resolveFollowerExploration,
 } from "./followerService";
 
@@ -46,13 +51,17 @@ export function FollowerMissionQueue({ onMissionChanged }) {
   const [itemError, setItemError] = useState("");
   const [locationNotes, setLocationNotes] = useState({});
   const [noteError, setNoteError] = useState("");
+  const [drops, setDrops] = useState([]);
+  const [traitMap, setTraitMap] = useState({ byKey: {}, byFollower: {} });
 
   async function loadMissions(preferredId) {
     setLoading(true);
-    const [missionResult, itemResult, noteResult] = await Promise.all([
+    const [missionResult, itemResult, noteResult, dropResult, traitResult] = await Promise.all([
       getFollowerExplorations(),
       getFollowerRewardItems(),
       getExplorationLocationNotes(),
+      getExplorationDrops(),
+      getFollowerTraitMap(),
     ]);
     if (missionResult.error) {
       setMissions([]);
@@ -91,6 +100,8 @@ export function FollowerMissionQueue({ onMissionChanged }) {
       setLocationNotes(Object.fromEntries((noteResult.data || []).map((entry) => [String(entry.location_id), entry.note])));
       setNoteError("");
     }
+    setDrops(dropResult.error ? [] : dropResult.data || []);
+    setTraitMap(traitResult);
     setLoading(false);
   }
 
@@ -327,6 +338,49 @@ export function FollowerMissionQueue({ onMissionChanged }) {
                     <span className="mission-roll-hint">งานเดิมยังไม่มีผลสุ่ม · ให้ติดตั้ง SQL อัปเดตระบบสำรวจ</span>
                   )}
                 </div>
+
+                {selected.flaw_key && (
+                  <aside className="mission-location-note mission-flaw-alert">
+                    <strong>⚠ ข้อเสียออกฤทธิ์: {traitMap.byKey[selected.flaw_key]?.label || selected.flaw_key}</strong>
+                    <p>
+                      ลดผลเป็น: {flawEffectLabels[selected.flaw_effect] || selected.flaw_effect}
+                      {traitMap.byKey[selected.flaw_key]?.gm_hint ? ` · ${traitMap.byKey[selected.flaw_key].gm_hint}` : ""}
+                    </p>
+                    <small>ผู้เล่นเห็นแค่ว่า "สำเร็จ แต่มีเรื่องเกิดขึ้น"</small>
+                  </aside>
+                )}
+
+                {selected.follower_id && (
+                  <aside className="mission-location-note">
+                    <strong>ทักษะ / ข้อเสียของ {selected.follower?.name || "ผู้ติดตาม"} ที่สถานที่นี้</strong>
+                    <FollowerTraitList
+                      traits={traitMap.byFollower[selected.follower_id] || []}
+                      locationTags={selected.location?.tags || []}
+                    />
+                  </aside>
+                )}
+
+                {['success', 'critical_success'].includes(selected.resolution_outcome) && selected.drop_roll != null && (() => {
+                  const drop = findDropForRoll(drops, selected.location_id, selected.drop_roll);
+                  return (
+                    <aside className="mission-location-note mission-drop-suggestion">
+                      <strong>ตารางดรอปแนะนำ (เลข {selected.drop_roll})</strong>
+                      {drop ? (
+                        <>
+                          <p>
+                            {drop.item?.name ? `${drop.item.name} × ${drop.quantity}` : "ไม่มีไอเท็ม"}
+                            {drop.news ? ` · ข่าว: ${drop.news}` : ""}
+                          </p>
+                          <button type="button" className="secondary-button" onClick={() => {
+                            setRewardItemId(drop.item_id ? String(drop.item_id) : "");
+                            setRewardQuantity(selected.request_id ? 1 : drop.quantity);
+                            if (drop.news && !summary) setSummary(drop.news);
+                          }}>ใช้ผลนี้</button>
+                        </>
+                      ) : <p>เลขนี้ไม่อยู่ในตารางของสถานที่นี้ = ไม่ได้ของ (ตั้งตารางได้ที่หน้าโลเคชั่น แท็บตารางดรอป)</p>}
+                    </aside>
+                  );
+                })()}
 
                 {selected.location_id && (locationNotes[String(selected.location_id)] || noteError) && (
                   <aside className="mission-location-note">

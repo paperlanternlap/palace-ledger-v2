@@ -36,6 +36,14 @@ const ItemRequestQueue = lazyNamed(
   () => import("../../features/item-requests/ItemRequestQueue"),
   "ItemRequestQueue",
 );
+const StoryBeatManager = lazyNamed(
+  () => import("../../features/story/StoryBeatManager"),
+  "StoryBeatManager",
+);
+const NpcRelationshipManager = lazyNamed(
+  () => import("../../features/npc/NpcRelationshipManager"),
+  "NpcRelationshipManager",
+);
 const StaffOverview = lazyNamed(
   () => import("../../features/overview/StaffOverview"),
   "StaffOverview",
@@ -77,6 +85,12 @@ export function StaffPageContent({ activePage, onNavigate, characterWorkspace })
       break;
     case "exploration-map":
       content = <FollowerLocationManager />;
+      break;
+    case "story":
+      content = <StoryBeatManager />;
+      break;
+    case "npc-relationships":
+      content = <NpcRelationshipManager />;
       break;
     case "followers":
       content = <FollowerManager />;

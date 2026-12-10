@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { LocationDropTable } from "./LocationDropTable";
 import { MapPin, Plus, Save, Search } from "lucide-react";
 import PalaceMap from "../../components/PalaceMap";
 import { PALACE_LOCATIONS } from "../../data/palaceMap";
@@ -391,7 +392,7 @@ export function FollowerLocationManager() {
         </header>
 
         <nav className="location-editor-tabs" aria-label="ส่วนของฟอร์มพื้นที่">
-          {[["info", "ข้อมูลพื้นที่"], ["rules", "กติกา"], ["access", `สิทธิ์เข้าถึง (${form.selfCharacterIds.length})`]].map(([id, label]) =>
+          {[["info", "ข้อมูลพื้นที่"], ["rules", "กติกา"], ["access", `สิทธิ์เข้าถึง (${form.selfCharacterIds.length})`], ...(selectedId ? [["drops", "ตารางดรอป"]] : [])].map(([id, label]) =>
             <button key={id} type="button" aria-pressed={editorTab === id} onClick={() => setEditorTab(id)}>{label}</button>)}
         </nav>
         <form onSubmit={submit}>
@@ -517,6 +518,7 @@ export function FollowerLocationManager() {
             </label>
           </section>}
 
+          {editorTab === "drops" && selectedId && <LocationDropTable locationId={selectedId} />}
           {editorTab === "access" && <>
           <label className="location-availability">
             <span>
