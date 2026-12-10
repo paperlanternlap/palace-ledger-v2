@@ -158,3 +158,13 @@ export async function updateCatalogItem({
     p_fulfillment_type: fulfillmentType,
   });
 }
+
+export function getItemGmNote(itemId) {
+  return supabase.from("item_gm_notes").select("note").eq("item_id", itemId).maybeSingle();
+}
+
+export function saveItemGmNote(itemId, note) {
+  return supabase
+    .from("item_gm_notes")
+    .upsert({ item_id: itemId, note, updated_at: new Date().toISOString() });
+}

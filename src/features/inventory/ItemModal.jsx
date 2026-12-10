@@ -5,6 +5,8 @@ import {
   createCatalogItem,
   deleteCatalogItem,
   getAcquisitionChannels,
+  getItemGmNote,
+  saveItemGmNote,
   updateCatalogItem,
 } from "./inventoryService";
 import {
@@ -621,6 +623,12 @@ export function AdjustStockModal({ item, onClose, onSaved }) {
 export function EditItemModal({ item, onClose, onSaved }) {
   const [name, setName] = useState(item.name);
   const [description, setDescription] = useState(item.description || "");
+  const [gmNote, setGmNote] = useState("");
+  useEffect(() => {
+    let alive = true;
+    getItemGmNote(item.id).then(({ data }) => { if (alive && data) setGmNote(data.note || ""); });
+    return () => { alive = false; };
+  }, [item.id]);
   const [cost, setCost] = useState(item.cost || 0);
   const [priceCurrency, setPriceCurrency] = useState(
     item.price_currency || "rp",
@@ -711,8 +719,13 @@ export function EditItemModal({ item, onClose, onSaved }) {
       active,
       ...acquisition,
     });
+    const noteResult = updateError ? null : await saveItemGmNote(item.id, gmNote.trim());
     setSubmitting(false);
 
+    if (noteResult?.error) {
+      setError(noteResult.error.message || "บันทึกโน้ตทีมงานไม่สำเร็จ");
+      return;
+    }
     if (updateError) {
       setError(
         updateError.code === "23505"
@@ -850,12 +863,22 @@ export function EditItemModal({ item, onClose, onSaved }) {
           </label>
 
           <label>
-            รายละเอียดและผลของไอเท็ม
+            คำบรรยายที่ผู้เล่นเห็น
             <textarea
               rows="3"
               value={description}
-              placeholder="อธิบายผล เงื่อนไข หรือข้อจำกัด..."
+              placeholder="สิ่งที่ผู้เล่นอ่านได้ ห้ามใส่สปอยล์หรือกลไกลับ"
               onChange={(event) => setDescription(event.target.value)}
+            />
+          </label>
+
+          <label>
+            โน้ตทีมงาน (ผู้เล่นไม่เห็น)
+            <textarea
+              rows="3"
+              value={gmNote}
+              placeholder="กลไกจริง ความชอบลับ ผู้ถือ เงื่อนไขเปิดเผย…"
+              onChange={(event) => setGmNote(event.target.value)}
             />
           </label>
 

@@ -179,8 +179,10 @@ function ChannelEditor({ channel, week, items, onClose, onSaved }) {
 export function NpcRelationshipManager() {
   const [workspace, setWorkspace] = useState(null);
   const [error, setError] = useState(null);
-  const [search, setSearch] = useState("");
-  const [selection, setSelection] = useState(null);
+  const [channelId, setChannelId] = useState(null);
+  const [npcSearch, setNpcSearch] = useState("");
+  const [addSearch, setAddSearch] = useState("");
+  const [panel, setPanel] = useState(null); // { characterId } | { schedule: true }
 
   const load = useCallback(async () => {
     const result = await getNpcWorkspace();
@@ -211,13 +213,6 @@ export function NpcRelationshipManager() {
     return map;
   }, [workspace]);
 
-  const characters = useMemo(() => {
-    const keyword = search.trim().toLocaleLowerCase("th");
-    return (workspace?.characters || []).filter((character) =>
-      !keyword || [character.character_name, character.player_name, character.position]
-        .filter(Boolean).join(" ").toLocaleLowerCase("th").includes(keyword));
-  }, [workspace, search]);
-
   if (error) {
     return (
       <section className="npc-admin">
@@ -231,96 +226,115 @@ export function NpcRelationshipManager() {
   }
   if (!workspace) return <section className="npc-admin"><p className="npc-muted">กำลังโหลด...</p></section>;
 
-  const { channels, week } = workspace;
-  const selectedCharacter = selection?.characterId
-    ? workspace.characters.find((character) => character.id === selection.characterId)
-    : null;
-  const selectedChannel = selection ? channels.find((channel) => channel.id === selection.channelId) : null;
+  const { channels, characters, week } = workspace;
+  const channel = channels.find((entry) => entry.id === channelId) || channels[0];
+  const knownCount = (id) => characters.filter((character) => levels.has(`${character.id}:${id}`)).length;
+  const npcKeyword = npcSearch.trim().toLocaleLowerCase("th");
+  const shownChannels = channels.filter((entry) => !npcKeyword || `${entry.npc_name} ${entry.npc_role}`.toLocaleLowerCase("th").includes(npcKeyword));
+  const known = channel ? characters
+    .filter((character) => levels.has(`${character.id}:${channel.id}`))
+    .sort((a, b) => levels.get(`${b.id}:${channel.id}`) - levels.get(`${a.id}:${channel.id}`) || a.character_name.localeCompare(b.character_name, "th")) : [];
+  const addKeyword = addSearch.trim().toLocaleLowerCase("th");
+  const addResults = channel && addKeyword ? characters
+    .filter((character) => !levels.has(`${character.id}:${channel.id}`))
+    .filter((character) => [character.character_name, character.player_name, character.position].filter(Boolean).join(" ").toLocaleLowerCase("th").includes(addKeyword))
+    .slice(0, 8) : [];
+  const panelCharacter = panel?.characterId ? characters.find((character) => character.id === panel.characterId) : null;
   const afterSave = async () => {
     await load();
-    setSelection(null);
+    setPanel(null);
+    setAddSearch("");
   };
+  const choose = (id) => { setChannelId(id); setPanel(null); setAddSearch(""); };
 
   return (
     <section className="npc-admin">
       <div className="npc-toolbar">
-        <div className="npc-search">
-          <Search size={16} />
-          <input type="search" value={search} placeholder="ค้นหาตัวละคร ผู้เล่น หรือตำแหน่ง" onChange={(event) => setSearch(event.target.value)} />
-        </div>
-        <p>
-          สัปดาห์ {week} · กดช่องเพื่อแก้ระดับ · กดชื่อ NPC เพื่อตั้งช่วงขาย ·
-          ระดับ {RELATIONSHIP_LEVELS.map((item) => `${item.level} ${item.label}`).join(" / ")}
-        </p>
+        <p>สัปดาห์ {week} · ระดับ {RELATIONSHIP_LEVELS.map((item) => `${item.level} ${item.label}`).join(" / ")}</p>
       </div>
-      <div className="npc-workspace">
-        <div className="npc-grid-wrap">
-          <table className="npc-grid">
-            <thead>
-              <tr>
-                <th className="npc-sticky">ตัวละคร</th>
-                {channels.map((channel) => {
-                  const state = sellingState(channel, week);
-                  return (
-                    <th key={channel.id}>
-                      <button type="button" onClick={() => setSelection({ channelId: channel.id })}>
-                        <strong>{channel.npc_name}</strong>
-                        <span className={`npc-sell ${state.id}`}>{state.label}</span>
-                      </button>
-                    </th>
-                  );
-                })}
-              </tr>
-            </thead>
-            <tbody>
-              {characters.map((character) => (
-                <tr key={character.id}>
-                  <th className="npc-sticky" scope="row">
-                    <strong>{character.character_name}</strong>
-                    <small>{[character.position, character.player_name].filter(Boolean).join(" · ")}</small>
-                  </th>
-                  {channels.map((channel) => {
-                    const level = levels.get(`${character.id}:${channel.id}`);
-                    const active = selection?.characterId === character.id && selection?.channelId === channel.id;
-                    return (
-                      <td key={channel.id}>
-                        <button
-                          type="button"
-                          className="npc-cell"
-                          data-level={level ?? "none"}
-                          aria-pressed={active}
-                          title={`${character.character_name} กับ ${channel.npc_name}: ${level == null ? "ยังไม่รู้จัก" : levelLabel(level)}`}
-                          onClick={() => setSelection({ characterId: character.id, channelId: channel.id })}
-                        >
-                          {level == null ? "—" : level}
-                        </button>
-                      </td>
-                    );
-                  })}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          {!characters.length && <p className="npc-muted">ไม่พบตัวละคร</p>}
-        </div>
-        {selectedChannel && selectedCharacter && (
+      <div className="npc-workspace npc-split">
+        <nav className="npc-list" aria-label="รายชื่อ NPC">
+          <div className="npc-search">
+            <Search size={16} />
+            <input type="search" value={npcSearch} placeholder="ค้นหา NPC" onChange={(event) => setNpcSearch(event.target.value)} />
+          </div>
+          {shownChannels.map((entry) => {
+            const state = sellingState(entry, week);
+            return (
+              <button key={entry.id} type="button" className="npc-list__item" aria-pressed={entry.id === channel?.id} onClick={() => choose(entry.id)}>
+                <span><strong>{entry.npc_name}</strong><small>{entry.npc_role}</small></span>
+                <span className="npc-list__meta"><b>{knownCount(entry.id)}</b><span className={`npc-sell ${state.id}`}>{state.label}</span></span>
+              </button>
+            );
+          })}
+        </nav>
+
+        {channel && (
+          <div className="npc-main">
+            <header className="npc-main__head">
+              <div>
+                <h3>{channel.npc_name}</h3>
+                <p>{channel.npc_role} · <span className={`npc-sell ${sellingState(channel, week).id}`}>{sellingState(channel, week).label}</span> · รู้จัก {known.length} คน</p>
+              </div>
+              <button type="button" className="npc-ghost" onClick={() => setPanel({ schedule: true })}>ตั้งช่วงขาย</button>
+            </header>
+
+            <div className="npc-add">
+              <div className="npc-search">
+                <Search size={16} />
+                <input type="search" value={addSearch} placeholder={`+ ให้ตัวละครรู้จัก ${channel.npc_name}: ค้นหาชื่อ ผู้เล่น หรือตำแหน่ง`} onChange={(event) => setAddSearch(event.target.value)} />
+              </div>
+              {addKeyword && (
+                <div className="npc-add__results">
+                  {addResults.map((character) => (
+                    <button key={character.id} type="button" onClick={() => setPanel({ characterId: character.id })}>
+                      <strong>{character.character_name}</strong>
+                      <small>{[character.position, character.player_name].filter(Boolean).join(" · ")}</small>
+                    </button>
+                  ))}
+                  {!addResults.length && <p className="npc-muted">ไม่พบ หรือรู้จักกันแล้ว</p>}
+                </div>
+              )}
+            </div>
+
+            <ul className="npc-known">
+              {known.map((character) => {
+                const level = levels.get(`${character.id}:${channel.id}`);
+                return (
+                  <li key={character.id}>
+                    <button type="button" aria-pressed={panel?.characterId === character.id} onClick={() => setPanel({ characterId: character.id })}>
+                      <span><strong>{character.character_name}</strong><small>{[character.position, character.player_name].filter(Boolean).join(" · ")}</small></span>
+                      <span className="npc-dots" data-level={level}>
+                        {RELATIONSHIP_LEVELS.map((item) => <i key={item.level} data-on={item.level <= level} />)}
+                        <em>{level} {levelLabel(level)}</em>
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+              {!known.length && <li className="npc-muted npc-known__empty">ยังไม่มีตัวละครที่รู้จัก {channel.npc_name} · ค้นหาด้านบนเพื่อเพิ่ม</li>}
+            </ul>
+          </div>
+        )}
+
+        {channel && panelCharacter && (
           <RelationshipEditor
-            key={`${selectedCharacter.id}:${selectedChannel.id}`}
-            character={selectedCharacter}
-            channel={selectedChannel}
-            level={levels.get(`${selectedCharacter.id}:${selectedChannel.id}`)}
-            items={itemsByChannel.get(selectedChannel.id) || []}
-            onClose={() => setSelection(null)}
+            key={`${panelCharacter.id}:${channel.id}`}
+            character={panelCharacter}
+            channel={channel}
+            level={levels.get(`${panelCharacter.id}:${channel.id}`)}
+            items={itemsByChannel.get(channel.id) || []}
+            onClose={() => setPanel(null)}
             onSaved={afterSave}
           />
         )}
-        {selectedChannel && !selectedCharacter && (
+        {channel && panel?.schedule && (
           <ChannelEditor
-            key={selectedChannel.id}
-            channel={selectedChannel}
+            key={channel.id}
+            channel={channel}
             week={week}
-            items={itemsByChannel.get(selectedChannel.id) || []}
-            onClose={() => setSelection(null)}
+            items={itemsByChannel.get(channel.id) || []}
+            onClose={() => setPanel(null)}
             onSaved={afterSave}
           />
         )}
