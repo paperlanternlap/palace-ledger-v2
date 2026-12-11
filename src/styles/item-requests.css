@@ -704,3 +704,11 @@
 .residence-editor input, .residence-editor select { min-width: 180px; }
 .residence-actions { display: flex; gap: 6px; }
 .request-target-notice .fate-line { color: #c0392b; }
+
+/* จุดส่งของลับ (หน้าตัวละคร) */
+.drop-point-editor { flex-direction: column; align-items: stretch; }
+.drop-point-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) auto; gap: 8px; align-items: center; font-size: 13px; }
+.drop-point-row input { min-width: 0; }
+.drop-point-row button { white-space: nowrap; }
+.residence-error { color: #b4473f; }
+@media (max-width: 640px) { .drop-point-row { grid-template-columns: 1fr; } }

@@ -17,6 +17,7 @@ import { EmptyState } from "../../components/ui/EmptyState";
 import { formatNumber } from "./utils";
 import { CharacterConditions } from "./CharacterConditions";
 import { ResidenceEditor } from "./ResidenceEditor";
+import { DropPointEditor } from "./DropPointEditor";
 
 function Inventory({ items, loading }) {
   if (loading) return <p className="muted">กำลังโหลด...</p>;
@@ -158,6 +159,7 @@ export function CharacterDetail({
               ตำแหน่ง: <strong>{character.position || "—"}</strong>
             </span>
             <ResidenceEditor key={character.id} character={character} onSaved={onConditionsSaved} />
+            <DropPointEditor key={`drop-${character.id}`} character={character} />
           </div>
         </div>
 
