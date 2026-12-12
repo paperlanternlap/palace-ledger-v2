@@ -158,7 +158,7 @@ function StaffApp({ staff, user }) {
       <Sidebar
         activePage={activePage}
         onNavigate={setActivePage}
-        staffName={staff.display_name?.trim() || user.email || "สต๊าฟ"}
+        staffName={staff.display_name?.trim() || user.email || "ทีมงาน"}
         loggingOut={loggingOut}
         onSignOut={async () => {
           setLoggingOut(true);
@@ -283,7 +283,7 @@ function StaffApp({ staff, user }) {
               setNotice({
                 type: "error",
                 message: error.message?.includes("No lower rank")
-                  ? "ตำแหน่งนี้ไม่สามารถลดขั้นได้อีก"
+                  ? "ท่านอยู่ตำแหน่งต่ำสุดแล้ว"
                   : "ลดขั้นไม่สำเร็จ",
               });
               return;

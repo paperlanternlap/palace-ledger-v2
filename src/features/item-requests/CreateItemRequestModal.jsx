@@ -135,7 +135,7 @@ export function CreateItemRequestModal({ onClose, onCreated }) {
           <ClipboardPlus size={21} />
         </div>
         <h2 id="item-request-title">เพิ่มคำร้องใช้ไอเท็ม</h2>
-        <p>สำหรับสต๊าฟลงคำร้องแทนผู้เล่นในช่วงที่เว็บลูกมูยังไม่เปิดใช้</p>
+        <p>สำหรับทีมงานลงคำร้องแทนผู้เล่นในช่วงที่เว็บลูกมูยังไม่เปิดใช้</p>
 
         <form onSubmit={submit}>
           <div className="request-form-grid">
@@ -298,7 +298,7 @@ export function CreateItemRequestModal({ onClose, onCreated }) {
                 }
               >
                 <option value="normal">ปกติ</option>
-                <option value="staff_only">เฉพาะสต๊าฟ</option>
+                <option value="staff_only">เฉพาะทีมงาน</option>
                 <option value="anonymous">ไม่เปิดเผยผู้วางแผน</option>
               </select>
             </label>

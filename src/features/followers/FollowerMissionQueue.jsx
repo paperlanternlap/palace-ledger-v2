@@ -384,7 +384,7 @@ export function FollowerMissionQueue({ onMissionChanged }) {
 
                 {selected.location_id && (locationNotes[String(selected.location_id)] || noteError) && (
                   <aside className="mission-location-note">
-                    <strong>โน้ตสถานที่สำหรับสต๊าฟ</strong>
+                    <strong>โน้ตสถานที่สำหรับทีมงาน</strong>
                     <p>{locationNotes[String(selected.location_id)] || noteError}</p>
                   </aside>
                 )}
@@ -403,7 +403,7 @@ export function FollowerMissionQueue({ onMissionChanged }) {
                   />
                 </label>
                 <label>
-                  รายละเอียดสำหรับสต๊าฟ
+                  รายละเอียดสำหรับทีมงาน
                   <textarea
                     rows="3"
                     value={details}

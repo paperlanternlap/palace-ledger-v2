@@ -339,7 +339,7 @@ export function StoryBeatManager() {
       <details className="story-rooms">
         <summary>ระดับข่าวและห้อง Discord</summary>
         <table>
-          <thead><tr><th>ระดับ</th><th>ลงห้อง</th><th>ผลต่อโลก</th></tr></thead>
+          <thead><tr><th>ระดับ</th><th>ลงห้อง</th><th>ผลกระทบต่อโลก</th></tr></thead>
           <tbody>
             {data.rooms.map((room) => (
               <tr key={room.level}>

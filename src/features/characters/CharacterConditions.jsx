@@ -38,7 +38,7 @@ export function CharacterConditions({ characterId, onSaved }) {
       if (saveError) {
         setError(saveError.message?.includes("reload")
           ? "ข้อมูลเปลี่ยนแล้ว กรุณาเลือกตัวละครอื่นแล้วกลับมาเปิดใหม่ก่อนบันทึก"
-          : "บันทึกไม่สำเร็จ กรุณาตรวจสิทธิ์สต๊าฟและการติดตั้งระบบ แล้วลองใหม่");
+          : "บันทึกไม่สำเร็จ กรุณาตรวจสิทธิ์ทีมงานและการติดตั้งระบบ แล้วลองใหม่");
       } else {
         setRecord(data); setConditionsText(data.conditions.join("\n")); setNote(data.note); setNotice("บันทึกสถานะแล้ว");
         onSaved?.();

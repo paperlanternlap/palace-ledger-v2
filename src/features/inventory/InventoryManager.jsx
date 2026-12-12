@@ -60,7 +60,7 @@ function ItemCard({ item, onAdjust, onEdit }) {
     item.stock_quantity <= item.low_stock_threshold;
   const fulfillmentLabel =
     item.fulfillment_type === "staff_request"
-      ? "สร้างงานให้สต๊าฟ"
+      ? "สร้างงานให้ทีมงาน"
       : "เข้าคลังตัวละคร";
   const currencyLabel =
     item.price_currency === "favor" ? "โปรดปราน" : "RP";
@@ -110,7 +110,7 @@ function ItemCard({ item, onAdjust, onEdit }) {
                 <em>{currencyLabel}</em>
               </>
             ) : (
-              "มอบโดยสต๊าฟ"
+              "มอบโดยทีมงาน"
             )}
           </strong>
         </div>

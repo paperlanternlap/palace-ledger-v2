@@ -66,7 +66,7 @@ export function SpecialAppointmentModal({ character, submitting, onClose, onSubm
             <strong>{role || "—"} · {position || "—"}</strong>
           </div>
           {action === "imperial_demote" && (
-            <p className="danger-hint">ตัวละครจะถูกปิดสิทธิ์เลื่อนขั้นด้วยโปรดปรานทันที และเลื่อนได้อีกครั้งเมื่อสต๊าฟคืนสิทธิ์เท่านั้น</p>
+            <p className="danger-hint">ตัวละครจะถูกปิดสิทธิ์เลื่อนขั้นด้วยโปรดปรานทันที และเลื่อนได้อีกครั้งเมื่อทีมงานคืนสิทธิ์เท่านั้น</p>
           )}
           {action === "appointment" && character.promotion_locked && (
             <label className="restore-promotion-check">

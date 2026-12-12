@@ -355,7 +355,7 @@ function RequestDetail({ request, onChanged }) {
                 <EyeOff size={12} />
                 {request.secrecy_level === "anonymous"
                   ? "ไม่เปิดเผยผู้วางแผน"
-                  : "เฉพาะสต๊าฟ"}
+                  : "เฉพาะทีมงาน"}
               </span>
             )}
           </div>
@@ -477,7 +477,7 @@ function RequestDetail({ request, onChanged }) {
       {!terminal && (
         <div className="item-request-review">
           <label>
-            โน้ตของสต๊าฟ
+            โน้ตของทีมงาน
             <textarea
               rows="2"
               value={note}
@@ -543,7 +543,7 @@ function RequestDetail({ request, onChanged }) {
 
       {terminal && request.staff_note && (
         <div className="closed-request-note">
-          <span>สรุปจากสต๊าฟ</span>
+          <span>สรุปจากทีมงาน</span>
           <p>{request.staff_note}</p>
         </div>
       )}

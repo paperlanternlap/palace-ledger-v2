@@ -1,7 +1,7 @@
 import { supabase } from "../../supabase";
 
 export const BEAT_KINDS = [
-  { id: "find", label: "ของที่อาจได้" },
+  { id: "find", label: "สิ่งของที่อาจได้" },
   { id: "news", label: "ข่าวที่อาจได้" },
   { id: "secret", label: "ความลับใหญ่" },
   { id: "rumor", label: "ข่าวลือเมื่อพลาด" },

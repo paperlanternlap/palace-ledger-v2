@@ -172,7 +172,7 @@ export function CreateFollowerModal({ onClose, onCreated }) {
               <input
                 required
                 value={form.name}
-                placeholder="เช่น เสี่ยวหลัน"
+                placeholder="เช่น ไป๋หลานซิน"
                 onChange={(event) => update("name", event.target.value)}
               />
             </label>

@@ -182,15 +182,15 @@ function RequestDetail({ request, onChanged }) {
 
       {request.staff_hidden_roll && (
         <div className="closed-request-note">
-          <span>ผลลับสำหรับสต๊าฟเท่านั้น</span>
-          <p>d100 = {request.staff_hidden_roll} · ใช้ประกอบระดับความเสี่ยงและบันทึกผลที่เกิดขึ้นในโน้ตของสต๊าฟ</p>
+          <span>ผลลับสำหรับทีมงานเท่านั้น</span>
+          <p>d100 = {request.staff_hidden_roll} · ใช้ประกอบระดับความเสี่ยงและบันทึกผลที่เกิดขึ้นในโน้ตของทีมงาน</p>
         </div>
       )}
 
       {!terminal && (
         <div className="item-request-review">
           <label>
-            โน้ตของสต๊าฟ
+            โน้ตของทีมงาน
             <textarea
               rows="3"
               value={note}
@@ -253,7 +253,7 @@ function RequestDetail({ request, onChanged }) {
         </div>
       )}
       {terminal && request.staff_note && (
-        <div className="closed-request-note"><span>สรุปจากสต๊าฟ</span><p>{request.staff_note}</p></div>
+        <div className="closed-request-note"><span>สรุปจากทีมงาน</span><p>{request.staff_note}</p></div>
       )}
     </section>
   );

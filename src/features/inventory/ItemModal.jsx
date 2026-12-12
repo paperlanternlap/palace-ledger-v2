@@ -194,7 +194,7 @@ function AcquisitionFields({ value, onChange, sectionNumber, fulfillmentType }) 
       )}
       {fulfillmentType === "staff_request" ? (
         <div className="create-item-info-note">
-          <strong>หลังแลก ระบบจะส่งงานให้สต๊าฟ</strong>
+          <strong>หลังแลก ระบบจะส่งงานให้ทีมงาน</strong>
           <span>ระยะเวลาและผลของเหตุการณ์ให้ทีมงานกำหนดตอนดำเนินเรื่อง จึงไม่ต้องตั้งเวลาส่งของหรือการทอยในหน้านี้</span>
         </div>
       ) : (
@@ -209,7 +209,7 @@ function AcquisitionFields({ value, onChange, sectionNumber, fulfillmentType }) 
                 />
                 <span>
                   <strong>ส่งเข้าคลังทันที</strong>
-                  <small>เมื่อผู้เล่นกดรับ ระบบจะเพิ่มของให้ทันทีโดยไม่สร้างงานให้สต๊าฟ</small>
+                  <small>เมื่อผู้เล่นกดรับ ระบบจะเพิ่มของให้ทันทีโดยไม่สร้างงานให้ทีมงาน</small>
                 </span>
               </label>
             )}
@@ -257,14 +257,14 @@ function AcquisitionFields({ value, onChange, sectionNumber, fulfillmentType }) 
           )}
           {value.acquisitionType === "palace_stock" && !value.autoFulfill && (
             <div className="create-item-info-note">
-              <strong>รายการนี้จะส่งให้สต๊าฟตรวจ</strong>
-              <span>ระบบจะไม่กำหนดวันส่งของอัตโนมัติ สต๊าฟเป็นผู้อนุมัติและเพิ่มของให้ภายหลัง</span>
+              <strong>รายการนี้จะส่งให้ทีมงานตรวจ</strong>
+              <span>ระบบจะไม่กำหนดวันส่งของอัตโนมัติ ทีมงานเป็นผู้อนุมัติและเพิ่มของให้ภายหลัง</span>
             </div>
           )}
           {value.acquisitionType === "restricted" && (
             <div className="create-item-info-note">
               <strong>หลังเจรจาสำเร็จจะเข้าสู่ขั้นตอนจัดหา</strong>
-              <span>ระบบยังไม่กำหนดวันรับของอัตโนมัติ สต๊าฟเป็นผู้ดำเนินผลและส่งของให้ภายหลัง</span>
+              <span>ระบบยังไม่กำหนดวันรับของอัตโนมัติ ทีมงานเป็นผู้ดำเนินผลและส่งของให้ภายหลัง</span>
             </div>
           )}
           {value.acquisitionRequiresRoll && (
@@ -434,7 +434,7 @@ export function CreateItemModal({ onClose, onSaved }) {
                     />
                     <span>
                       <strong>เปิดเหตุการณ์พิเศษ</strong>
-                      <small>หักแต้มแล้วส่งเข้าคิวให้สต๊าฟดำเนินเรื่อง</small>
+                      <small>หักแต้มแล้วส่งเข้าคิวให้ทีมงานดำเนินเรื่อง</small>
                     </span>
                   </label>
                 </div>
@@ -863,7 +863,7 @@ export function EditItemModal({ item, onClose, onSaved }) {
             >
               <option value="inventory">รับเป็นไอเท็ม — เก็บไว้ในคลังผู้เล่น</option>
               <option value="staff_request">
-                เปิดเหตุการณ์พิเศษ — ส่งงานให้สต๊าฟดำเนินเรื่อง
+                เปิดเหตุการณ์พิเศษ — ส่งงานให้ทีมงานดำเนินเรื่อง
               </option>
             </select>
           </label>
