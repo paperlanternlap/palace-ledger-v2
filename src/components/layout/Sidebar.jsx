@@ -1,7 +1,7 @@
 import {
   LogOut,
 } from "lucide-react";
-import { STAFF_NAV_ITEMS } from "../../config/staffNavigation";
+import { STAFF_NAV_GROUPS } from "../../config/staffNavigation";
 
 export function Sidebar({
   activePage,
@@ -9,31 +9,35 @@ export function Sidebar({
   onSignOut,
   loggingOut,
   staffName,
+  workCounts = {},
 }) {
   return (
     <aside className="sidebar">
       <div className="brand">
-        <div className="brand-mark">紅</div>
-        <div>
-          <h1>หลันโจว</h1>
-          <p>PALACE LEDGER</p>
-        </div>
+        <div className="brand-mark" lang="zh">红墙秘史</div>
+        <p>ทีมงาน</p>
       </div>
 
       <nav className="nav-list" aria-label="เมนูหลัก">
-        {STAFF_NAV_ITEMS.map(({ id, label, icon: Icon, disabled, badge }) => (
-          <button
-            key={label}
-            type="button"
-            className={`nav-item ${activePage === id ? "active" : ""}`}
-            disabled={disabled}
-            onClick={() => id && onNavigate(id)}
-            title={disabled ? "เมนูนี้กำลังพัฒนา" : undefined}
-          >
-            <Icon size={18} strokeWidth={1.8} />
-            <span>{label}</span>
-            {badge && <small>{badge}</small>}
-          </button>
+        {STAFF_NAV_GROUPS.map((group) => (
+          <div className="nav-group" key={group.label}>
+            <p className="nav-group-label">{group.label}</p>
+            {group.items.map(({ id, label, icon: Icon }) => (
+              <button
+                key={id}
+                type="button"
+                className={`nav-item ${activePage === id ? "active" : ""}`}
+                aria-current={activePage === id ? "page" : undefined}
+                onClick={() => onNavigate(id)}
+              >
+                <Icon size={18} strokeWidth={1.8} />
+                <span>{label}</span>
+                {workCounts[id] > 0 && (
+                  <small aria-label={`งานค้าง ${workCounts[id]} รายการ`}>{workCounts[id]}</small>
+                )}
+              </button>
+            ))}
+          </div>
         ))}
       </nav>
 

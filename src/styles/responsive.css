@@ -22,7 +22,7 @@
 @media (max-width: 820px) {
   body {
     min-width: 320px;
-    background: #f3efe7;
+    background: #f3eff0;
   }
 
   .app-shell {
@@ -41,7 +41,7 @@
     gap: 8px;
     padding: 7px 8px calc(7px + env(safe-area-inset-bottom));
     border-top: 1px solid rgb(255 255 255 / 12%);
-    box-shadow: 0 -10px 30px rgb(40 19 18 / 18%);
+    box-shadow: 0 -10px 30px rgb(42 16 22 / 18%);
   }
 
   .sidebar .brand {
@@ -73,7 +73,7 @@
     gap: 3px;
     padding: 5px 3px;
     border-radius: 9px;
-    font-size: 9px;
+    font-size: 12px;
     line-height: 1.15;
     text-align: center;
     scroll-snap-align: start;
@@ -120,7 +120,7 @@
   }
 
   .sidebar-staff-name {
-    font-size: 9px;
+    font-size: 12px;
   }
 
   .sidebar-foot button {
@@ -151,7 +151,7 @@
     min-height: 54px;
     margin-bottom: 9px;
     padding: 7px 4px;
-    background: rgb(243 239 231 / 94%);
+    background: rgb(243 239 240 / 94%);
     backdrop-filter: blur(12px);
   }
 
@@ -159,7 +159,7 @@
     min-width: 0;
     overflow: hidden;
     font-size: 20px !important;
-    line-height: 1.25 !important;
+    line-height: 1.7 !important;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -292,7 +292,7 @@
     width: 64px;
     min-width: 64px;
     min-height: 50px;
-    font-size: 8px;
+    font-size: 12px;
   }
 
   .sidebar-foot button {
@@ -448,56 +448,6 @@
     max-height: 100dvh;
     padding: 20px 16px calc(20px + env(safe-area-inset-bottom));
     border-radius: 20px 20px 0 0;
-  }
-
-  .item-modal.create-item-modal {
-    padding: 0;
-  }
-
-  .create-item-header {
-    align-items: flex-start;
-    padding: 18px 56px 16px 16px;
-  }
-
-  .create-item-header .item-modal-icon {
-    width: 36px;
-    height: 36px;
-  }
-
-  .create-item-header h2 {
-    padding-right: 0;
-  }
-
-  .item-modal form.create-item-form {
-    max-height: calc(100dvh - 106px);
-    padding: 14px 14px 0;
-  }
-
-  .create-item-section,
-  .item-template-editor.create-item-section {
-    grid-template-columns: 1fr;
-    gap: 16px;
-    padding: 18px 0;
-  }
-
-  .create-item-section__heading,
-  .item-template-editor > div.create-item-section__heading:first-child {
-    padding-bottom: 11px;
-  }
-
-  .modal-actions.create-item-actions {
-    margin: 0 -14px;
-    padding: 13px 14px calc(14px + env(safe-area-inset-bottom));
-  }
-
-  .create-item-actions > span {
-    display: none;
-  }
-
-  .create-item-actions > div {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
   }
 
   .modal-close {

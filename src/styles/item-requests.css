@@ -12,7 +12,7 @@
   border: 1px solid var(--line);
   border-radius: 14px;
   background: var(--paper);
-  box-shadow: 0 12px 32px rgb(68 51 37 / 6%);
+  box-shadow: 0 12px 32px rgb(56 49 51 / 6%);
 }
 
 .item-request-directory {
@@ -47,7 +47,7 @@
 
 .request-directory-heading span {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .request-directory-heading button {
@@ -56,17 +56,17 @@
   align-items: center;
   gap: 4px;
   padding: 0 9px;
-  border: 1px solid #d8c2ad;
+  border: 1px solid #c7bec0;
   border-radius: 8px;
   color: var(--red);
-  background: #fffaf4;
-  font-size: 11px;
+  background: #ffffff;
+  font-size: 12px;
   font-weight: 700;
 }
 
 .request-directory-heading button:not(:disabled):hover {
   border-color: var(--red);
-  box-shadow: 0 5px 12px rgb(68 38 29 / 9%);
+  box-shadow: 0 5px 12px rgb(70 27 37 / 9%);
 }
 
 .request-directory-heading button:disabled {
@@ -83,7 +83,7 @@
 
 .item-request-status-filter > span {
   color: var(--ink);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
 }
 
@@ -95,18 +95,18 @@
   border-radius: 8px;
   color: var(--ink);
   background-color: white;
-  font: inherit;
-  font-size: 11px;
+  font: "Noto Sans Thai", sans-serif;
+  font-size: 12px;
   cursor: pointer;
 }
 
 .item-request-status-filter select:hover,
 .item-request-status-filter select:focus {
-  border-color: #c99c94;
+  border-color: #d38a9b;
 }
 
 .item-request-status-filter select:focus {
-  outline: 3px solid rgba(139, 48, 45, .1);
+  outline: 3px solid rgb(139 45 67 / .1);
 }
 
 .item-request-list {
@@ -132,11 +132,11 @@
 
 .item-request-row:hover,
 .item-request-row.selected {
-  background: #f3ecdf;
+  background: #f0eaeb;
 }
 
 .item-request-row.selected {
-  border-color: #ded1bd;
+  border-color: #d1cacc;
 }
 
 .request-row-icon,
@@ -150,7 +150,7 @@
   display: grid;
   place-items: center;
   color: var(--red);
-  background: #f1e5d8;
+  background: #ece5e7;
 }
 
 .request-row-icon img {
@@ -183,7 +183,7 @@
 
 .request-row-copy small {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .request-row-copy small:last-child {
@@ -197,11 +197,11 @@
 
 .request-row-meta small {
   color: var(--muted);
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .request-row-meta > svg {
-  color: #b9ad9e;
+  color: #b1a6a9;
 }
 
 .item-request-status,
@@ -252,8 +252,8 @@
 }
 
 .request-type {
-  color: #69584a;
-  background: #f1ece4;
+  color: #605356;
+  background: #f1eced;
 }
 
 .secret-badge {
@@ -263,7 +263,7 @@
 
 .item-request-detail-head h2 {
   margin: 8px 0 1px;
-  font: 700 25px "Noto Serif Thai", serif;
+  font: 700 25px "Noto Sans Thai", sans-serif;
 }
 
 .item-request-detail-head p {
@@ -275,20 +275,20 @@
 .reserved-item {
   min-width: 110px;
   padding: 9px 12px;
-  border: 1px solid #dfd4bd;
+  border: 1px solid #d1cbcc;
   border-radius: 10px;
-  background: #f8f2e5;
+  background: #f4f0f1;
   text-align: right;
 }
 
 .reserved-item span {
   display: block;
   color: var(--muted);
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .reserved-item strong {
-  color: #6a542e;
+  color: #514749;
   font-size: 14px;
 }
 
@@ -304,7 +304,7 @@
   padding: 9px 11px;
   border: 1px solid var(--line);
   border-radius: 9px;
-  background: #fbf8f2;
+  background: #ffffff;
 }
 
 .request-detail-grid > div.wide {
@@ -316,7 +316,7 @@
   display: block;
   margin-bottom: 2px;
   color: var(--muted);
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .request-detail-grid strong {
@@ -331,7 +331,7 @@
   gap: 5px;
   margin-top: 9px;
   color: var(--red);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   text-decoration: none;
 }
@@ -341,7 +341,7 @@
   padding: 14px;
   border: 1px solid var(--line);
   border-radius: 11px;
-  background: #fffcf6;
+  background: #ffffff;
 }
 
 .request-section-title,
@@ -368,7 +368,7 @@
 
 .request-section-title > span {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .task-progress {
@@ -376,7 +376,7 @@
   margin: 10px 0 6px;
   overflow: hidden;
   border-radius: 99px;
-  background: #e9e1d5;
+  background: #e7dee1;
 }
 
 .task-progress span {
@@ -400,8 +400,8 @@
   gap: 8px;
   padding: 8px 4px;
   border: 0;
-  border-bottom: 1px solid #ebe3d7;
-  color: #9a8d7d;
+  border-bottom: 1px solid #e9e1e3;
+  color: #948387;
   background: transparent;
   text-align: left;
 }
@@ -412,7 +412,7 @@
 
 .request-task-list button:not(:disabled):hover {
   color: var(--red);
-  background: #faf4e9;
+  background: #f7f4f5;
 }
 
 .request-task-list button > span {
@@ -428,7 +428,7 @@
 
 .request-task-list small {
   color: var(--muted);
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .request-task-list button.done {
@@ -436,7 +436,7 @@
 }
 
 .request-task-list button.done strong {
-  color: #8d867d;
+  color: #8e7c81;
   text-decoration: line-through;
 }
 
@@ -448,7 +448,7 @@
   display: flex;
   flex-direction: column;
   gap: 5px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 650;
 }
 
@@ -463,8 +463,8 @@
 .item-request-review > p,
 .request-form-error {
   margin: 7px 0 0;
-  color: #943f3f;
-  font-size: 10px;
+  color: #993a50;
+  font-size: 12px;
 }
 
 .item-request-actions {
@@ -482,12 +482,12 @@
   padding: 0 11px;
   border: 1px solid;
   border-radius: 8px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
 }
 
-.request-reject { color: #944646; border-color: #ebcccc; background: #fff6f5; }
-.request-revision { color: #826232; border-color: #e5d4b9; background: #fffaf0; }
+.request-reject { color: #9e3c53; border-color: #ebccd3; background: #fdf8f9; }
+.request-revision { color: #826232; border-color: #d2cccd; background: #ffffff; }
 .request-wait { color: #34637c; border-color: #c9dee7; background: #f3fbfe; }
 .request-approve { color: white; border-color: #60734c; background: #60734c; }
 
@@ -500,7 +500,7 @@
   padding: 11px 12px;
   border: 1px solid var(--line);
   border-radius: 9px;
-  background: #f7f3ec;
+  background: #f7f4f5;
 }
 
 .closed-request-note p {
@@ -521,7 +521,7 @@
 .request-empty {
   min-height: 220px;
   gap: 4px;
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .request-empty strong,
@@ -532,7 +532,7 @@
 .request-message {
   margin: 28px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   text-align: center;
 }
 
@@ -540,7 +540,7 @@
   flex: 1;
   gap: 5px;
   padding: 24px;
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .request-setup-inline code {
@@ -548,8 +548,8 @@
   padding: 6px 8px;
   border-radius: 6px;
   color: var(--red);
-  background: #f4ede3;
-  font-size: 9px;
+  background: #f2edee;
+  font-size: 12px;
 }
 
 .item-request-modal {
@@ -560,7 +560,7 @@
   overflow-y: auto;
   border-radius: 16px;
   background: var(--paper);
-  box-shadow: 0 26px 70px rgb(39 25 18 / 24%);
+  box-shadow: 0 26px 70px rgb(30 27 28 / 24%);
 }
 
 .request-modal-icon {
@@ -571,18 +571,18 @@
   margin-bottom: 9px;
   border-radius: 10px;
   color: var(--red);
-  background: #f5e8e1;
+  background: #f1ecee;
 }
 
 .item-request-modal h2 {
   margin: 0;
-  font: 700 22px "Noto Serif Thai", serif;
+  font: 700 22px "Noto Sans Thai", sans-serif;
 }
 
 .item-request-modal > p {
   margin: 3px 0 16px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .item-request-modal form,
@@ -597,7 +597,7 @@
 
 .item-request-modal label {
   gap: 5px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 650;
 }
 
@@ -641,7 +641,7 @@
   .secret-badge,
   .request-detail-grid span,
   .request-task-list small,
-  .request-section-title > span { font-size: 11px; }
+  .request-section-title > span { font-size: 12px; }
   .item-request-detail-head h2 { font-size: 29px; }
   .item-request-modal > p,
   .item-request-modal label { font-size: 13px; }
@@ -689,8 +689,8 @@
 }
 
 .severity-badge { margin-left: 8px; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; vertical-align: middle; background: #eef4f1; color: #2d7a63; }
-.severity-badge.is-2 { background: #fdf3e3; color: #b7791f; }
-.severity-badge.is-3 { background: #fdecec; color: #c0392b; }
+.severity-badge.is-2 { background: #f6f2f3; color: #b7791f; }
+.severity-badge.is-3 { background: #faeff2; color: #bc2f50; }
 .request-target-notice { margin: 16px 0; padding: 12px 14px; border: 1px solid #e3e9e6; border-radius: 12px; }
 .request-target-notice textarea { width: 100%; margin-top: 6px; }
 .request-target-notice .target-hint { margin: 6px 0 0; font-size: 12px; color: #6b7a74; }
@@ -703,12 +703,12 @@
 .residence-editor label { display: grid; gap: 2px; font-size: 12px; }
 .residence-editor input, .residence-editor select { min-width: 180px; }
 .residence-actions { display: flex; gap: 6px; }
-.request-target-notice .fate-line { color: #c0392b; }
+.request-target-notice .fate-line { color: #bc2f50; }
 
 /* จุดส่งของลับ (หน้าตัวละคร) */
 .drop-point-editor { flex-direction: column; align-items: stretch; }
 .drop-point-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) auto; gap: 8px; align-items: center; font-size: 13px; }
 .drop-point-row input { min-width: 0; }
 .drop-point-row button { white-space: nowrap; }
-.residence-error { color: #b4473f; }
+.residence-error { color: #b43f5a; }
 @media (max-width: 640px) { .drop-point-row { grid-template-columns: 1fr; } }

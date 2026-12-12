@@ -1,13 +1,13 @@
 :root {
   font-family: "Noto Sans Thai", "Leelawadee UI", system-ui, sans-serif;
   color: var(--ink);
-  background: #f3efe7;
+  background: #f7f4f4;
   font-synthesis: none;
   /* Brand and status colors live in tokens.css (shared with lanzhou-player). */
   /* Staff surfaces stay brighter than the player portal for dense work screens. */
-  --paper: #fffdf8;
-  --paper-warm: #f8f4eb;
-  --line: #e7ded0;
+  --paper: #fff;
+  --paper-warm: #faf7f7;
+  --line: #eee6e7;
   --red: var(--wine);
   --red-dark: var(--wine-dark);
 }
@@ -20,15 +20,13 @@ body {
   min-width: 320px;
   min-height: 100vh;
   margin: 0;
-  background:
-    radial-gradient(circle at 90% 0%, rgb(123 47 47 / 6%), transparent 30rem),
-    #f3efe7;
+  background: #f7f4f4;
 }
 
 button,
 input,
 textarea {
-  font: inherit;
+  font: "Noto Sans Thai", sans-serif;
 }
 
 button {
@@ -42,15 +40,30 @@ button:disabled {
 button:focus-visible,
 input:focus-visible,
 textarea:focus-visible {
-  outline: 3px solid rgb(123 47 47 / 18%);
+  outline: 3px solid rgb(123 47 65 / 18%);
   outline-offset: 2px;
+}
+
+/* ช่องกรอกที่ไม่มีคลาสเฉพาะ ต้องมีกรอบเสมอ (คลาสเฉพาะทับได้) */
+:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]), select, textarea) {
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  color: var(--ink);
+  background: white;
+  font-size: 13px;
+}
+
+:where(input[type="checkbox"], input[type="radio"]) {
+  accent-color: var(--wine);
 }
 
 .eyebrow {
   display: block;
   margin-bottom: 3px;
   color: var(--red);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.12em;
 }
@@ -101,7 +114,7 @@ textarea:focus-visible {
   min-height: 40px;
   padding: 6px 10px;
   border-top: 1px solid var(--line);
-  background: rgb(255 253 248 / 92%);
+  background: rgb(255 255 255 / 92%);
 }
 
 .list-pagination button {
@@ -118,8 +131,8 @@ textarea:focus-visible {
 
 .list-pagination button:not(:disabled):hover {
   color: var(--red);
-  border-color: #d8c2ad;
-  background: #fff9f1;
+  border-color: #c7bec0;
+  background: #ffffff;
 }
 
 .list-pagination button:disabled {
@@ -129,7 +142,7 @@ textarea:focus-visible {
 .list-pagination span {
   min-width: 38px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
   text-align: center;
 }
 

@@ -21,7 +21,7 @@ const workQueues = [
   },
   {
     id: "acquisition-requests",
-    label: "งานจัดหาไอเท็ม",
+    label: "ของที่ต้องจัดหา",
     icon: ShoppingBasket,
   },
   {
@@ -61,8 +61,7 @@ export function StaffOverview({ onNavigate }) {
     <section className="staff-overview">
       <div className="overview-welcome">
         <div>
-          <span>STAFF WORKSPACE</span>
-          <h2>เริ่มงานจากตรงนี้</h2>
+          <h2>งานวันนี้</h2>
           <p>
             {loading
               ? "กำลังตรวจสอบงานที่รออยู่..."
@@ -101,20 +100,6 @@ export function StaffOverview({ onNavigate }) {
         ))}
       </div>
 
-      <div className="overview-shortcuts">
-        <h3>งานจัดการระบบ</h3>
-        <div>
-          <button type="button" onClick={() => onNavigate("characters")}>
-            จัดการตัวละคร
-          </button>
-          <button type="button" onClick={() => onNavigate("inventory")}>
-            คลังไอเท็ม
-          </button>
-          <button type="button" onClick={() => onNavigate("followers")}>
-            จัดการผู้ติดตาม
-          </button>
-        </div>
-      </div>
     </section>
   );
 }

@@ -71,7 +71,7 @@ export default function PalaceMap({ selectedLabel, onSelect, availableLabels = [
         </div>
         </div>
       </div>
-      <div className="palace-map-legend"><span>● สีเขียว: มีคนที่ไปได้</span><span>● สีทอง: จุดที่เลือก</span><span>คลิกหมายเลขเพื่อดูรายละเอียด · ขยายแล้วเลื่อนดูได้</span></div>
+      <div className="palace-map-legend"><span><i className="open" />เปิดให้สำรวจ</span><span><i />ปิดอยู่</span><span><i className="current" />ที่กำลังดูอยู่</span><span>กดหมายเลขเพื่อเปิดสถานที่</span></div>
     </section>
   )
 }

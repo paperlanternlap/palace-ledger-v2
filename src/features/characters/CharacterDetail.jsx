@@ -165,13 +165,13 @@ export function CharacterDetail({
 
         <div className="score-summary flex items-center gap-2" aria-label="คะแนนตัวละคร">
           <div className="flex min-h-9 min-w-20 items-baseline justify-between gap-2 rounded-lg border border-[#d7dfc8] bg-[#f1f4e9] px-3 py-2 text-[#52643d]">
-            <span className="text-[10px] opacity-75">RP</span>
+            <span className="text-[12px] opacity-75">RP</span>
             <strong className="text-[17px] leading-none">
               {formatNumber(character.rp)}
             </strong>
           </div>
-          <div className="flex min-h-9 min-w-28 items-baseline justify-between gap-2 rounded-lg border border-[#ead5d0] bg-[#fbefec] px-3 py-2 text-[#8b4642]">
-            <span className="text-[10px] opacity-75">โปรดปราน</span>
+          <div className="flex min-h-9 min-w-28 items-baseline justify-between gap-2 rounded-lg border border-[#ead0d6] bg-[#f9eef0] px-3 py-2 text-[#95384e]">
+            <span className="text-[12px] opacity-75">โปรดปราน</span>
             <strong className="text-[17px] leading-none">
               {formatNumber(character.favor)}
             </strong>

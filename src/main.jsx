@@ -13,6 +13,7 @@ import './styles/rp-queue.css'
 import './styles/overview.css'
 import './styles/overlays.css'
 import './styles/responsive.css'
+import './styles/theme.css'
 import App from './App.jsx'
 
 window.addEventListener('vite:preloadError', (event) => {

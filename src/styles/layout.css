@@ -13,7 +13,7 @@
   display: flex;
   flex-direction: column;
   padding: 28px 18px 20px;
-  color: #f8f1e6;
+  color: #f5f1f2;
   background: linear-gradient(#411919f5, #301414fa);
 }
 
@@ -36,13 +36,13 @@
 
 .brand h1 {
   margin: 0;
-  font: 700 21px "Noto Serif Thai", serif;
+  font: 700 21px "Noto Sans Thai", sans-serif;
 }
 
 .brand p {
   margin: 2px 0 0;
-  color: rgb(248 241 230 / 50%);
-  font-size: 9px;
+  color: rgb(245 241 242 / 50%);
+  font-size: 12px;
   letter-spacing: 0.18em;
 }
 
@@ -61,7 +61,7 @@
   padding: 0 12px;
   border: 0;
   border-radius: 9px;
-  color: rgb(248 241 230 / 66%);
+  color: rgb(245 241 242 / 66%);
   background: transparent;
   text-align: left;
   cursor: pointer;
@@ -73,28 +73,28 @@
 }
 
 .nav-item:not(:disabled):hover {
-  color: #fffaf1;
+  color: #ffffff;
   background: rgb(255 255 255 / 13%);
   box-shadow:
-    0 7px 16px rgb(20 6 6 / 18%),
+    0 7px 16px rgb(20 6 9 / 18%),
     inset 0 0 0 1px rgb(255 255 255 / 5%);
   transform: translateY(-1px);
 }
 
 .nav-item:not(:disabled):active {
-  box-shadow: 0 2px 7px rgb(20 6 6 / 18%);
+  box-shadow: 0 2px 7px rgb(20 6 9 / 18%);
   transform: translateY(0);
 }
 
 .nav-item.active {
-  color: #fffaf1;
+  color: #ffffff;
   background: rgb(255 255 255 / 10%);
   box-shadow: inset 3px 0 #d5b77f;
 }
 
 .nav-item.active:not(:disabled):hover {
   box-shadow:
-    0 7px 16px rgb(20 6 6 / 18%),
+    0 7px 16px rgb(20 6 9 / 18%),
     inset 3px 0 #d5b77f;
 }
 
@@ -108,7 +108,7 @@
   padding: 2px 6px;
   border-radius: 99px;
   background: rgb(255 255 255 / 8%);
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .sidebar-foot {
@@ -118,7 +118,7 @@
   align-items: stretch;
   gap: 8px;
   padding: 14px 10px 0;
-  color: rgb(248 241 230 / 43%);
+  color: rgb(245 241 242 / 43%);
   border-top: 1px solid rgb(255 255 255 / 9%);
   font-size: 12px;
 }
@@ -132,12 +132,12 @@
 }
 
 .sidebar-staff span {
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .sidebar-staff-name {
   overflow: hidden;
-  color: #f8f1e6;
+  color: #f5f1f2;
   font-size: 13px;
   font-weight: 600;
   text-overflow: ellipsis;
@@ -153,14 +153,14 @@
   padding: 0 10px;
   border: 0;
   border-radius: 8px;
-  color: rgb(248 241 230 / 62%);
+  color: rgb(245 241 242 / 62%);
   background: transparent;
-  font: inherit;
+  font: "Noto Sans Thai", sans-serif;
   text-align: left;
 }
 
 .sidebar-foot button:hover:not(:disabled) {
-  color: #fffaf1;
+  color: #ffffff;
   background: rgb(255 255 255 / 10%);
 }
 
@@ -188,7 +188,7 @@
 
 .page-header h1 {
   margin: 0;
-  font: 700 19px "Noto Serif Thai", serif;
+  font: 700 19px "Noto Sans Thai", sans-serif;
 }
 
 .page-header-actions {
@@ -222,7 +222,7 @@
   }
 
   .nav-item small {
-    font-size: 10px;
+    font-size: 12px;
   }
 
   .sidebar-foot {
@@ -238,7 +238,7 @@
   border: 1px solid var(--line);
   border-radius: 14px;
   background: var(--paper);
-  box-shadow: 0 12px 32px rgb(68 51 37 / 6%);
+  box-shadow: 0 12px 32px rgb(56 49 51 / 6%);
 }
 
 @media (max-width: 820px) {

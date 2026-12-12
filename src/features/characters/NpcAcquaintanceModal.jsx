@@ -109,7 +109,7 @@ export function NpcAcquaintanceModal({ character, acquaintances, onClose, onSave
             />
           </label>
           <label>
-            หมายเหตุแม่งาน
+            หมายเหตุทีมงาน
             <textarea rows="2" value={note} onChange={(event) => setNote(event.target.value)} />
           </label>
           {error && <p className="inventory-error">{error}</p>}

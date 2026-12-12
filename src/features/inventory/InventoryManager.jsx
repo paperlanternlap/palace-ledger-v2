@@ -10,11 +10,7 @@ import {
   ListPagination,
 } from "../../components/ui/ListPagination";
 import { useListPagination } from "../../components/ui/useListPagination";
-import {
-  AdjustStockModal,
-  CreateItemModal,
-  EditItemModal,
-} from "./ItemModal";
+import { AdjustStockModal, ItemFormModal } from "./ItemModal";
 import { getCatalogItems } from "./inventoryService";
 
 const routeFilters = [
@@ -332,7 +328,8 @@ export function InventoryManager() {
       </section>
 
       {showCreateModal && (
-        <CreateItemModal
+        <ItemFormModal
+          items={items}
           onClose={() => setShowCreateModal(false)}
           onSaved={async () => {
             setShowCreateModal(false);
@@ -353,7 +350,8 @@ export function InventoryManager() {
       )}
 
       {editingItem && (
-        <EditItemModal
+        <ItemFormModal
+          items={items}
           item={editingItem}
           onClose={() => setEditingItem(null)}
           onSaved={async () => {

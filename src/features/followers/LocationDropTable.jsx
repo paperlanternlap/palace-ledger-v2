@@ -6,8 +6,9 @@ import {
   getFollowerRewardItems,
   saveExplorationDrop,
 } from "./followerService";
+import { timeOfDayOptions } from "./followerLabels";
 
-const blankRow = { roll_min: "", roll_max: "", item_id: "", quantity: 1, news: "" };
+const blankRow = { roll_min: "", roll_max: "", item_id: "", quantity: 1, news: "", time_of_day: "any" };
 
 function dropError(error) {
   const message = error?.message || "";
@@ -69,7 +70,9 @@ export function LocationDropTable({ locationId }) {
     load();
   }
 
-  const covered = rows.reduce((sum, row) => sum + (Number(row.roll_max) - Number(row.roll_min) + 1), 0);
+  const covered = (time) => rows
+    .filter((row) => ["any", time].includes(row.time_of_day || "any"))
+    .reduce((sum, row) => sum + (Number(row.roll_max) - Number(row.roll_min) + 1), 0);
 
   function renderRow(row, onChange, actions) {
     return (
@@ -84,6 +87,9 @@ export function LocationDropTable({ locationId }) {
         </select>
         <input type="number" min="1" max="99" value={row.quantity}
           onChange={(event) => onChange("quantity", event.target.value)} />
+        <select aria-label="ช่วงเวลา" value={row.time_of_day || "any"} onChange={(event) => onChange("time_of_day", event.target.value)}>
+          {timeOfDayOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+        </select>
         <input placeholder="ข่าวหรือเบาะแสที่ได้ (ถ้ามี)" value={row.news || ""}
           onChange={(event) => onChange("news", event.target.value)} />
         {actions}
@@ -95,12 +101,12 @@ export function LocationDropTable({ locationId }) {
     <section className="location-form-section drop-table">
       <header>
         <div>
-          <strong>ตารางดรอป d100</strong>
-          <span>ผู้เล่นทอยเลข 1–100 ตอนสำรวจสำเร็จ เลขตกช่วงไหน คิวตอบผลจะแนะนำแถวนั้นให้ GM · ครอบคลุมแล้ว {covered}/100 เลข เลขที่ไม่อยู่ในตาราง = ไม่ได้อะไร</span>
+          <strong>ของที่เจอเมื่อสำรวจสำเร็จ</strong>
+          <span>ผู้เล่นทอยเลข 1–100 ตกช่วงไหนก็ได้แถวนั้น เลขที่ไม่อยู่ในตารางไม่ได้อะไร ตอนนี้ตั้งไว้ กลางวัน {covered("day")}/100 กลางคืน {covered("night")}/100</span>
         </div>
       </header>
       <div className="drop-row drop-head">
-        <span>จาก</span><span>ถึง</span><span>ไอเท็ม</span><span>จำนวน</span><span>ข่าว</span><span />
+        <span>จาก</span><span>ถึง</span><span>ไอเท็ม</span><span>จำนวน</span><span>ช่วงเวลา</span><span>ข่าว</span><span />
       </div>
       {rows.map((row) => renderRow(row, (field, value) => editRow(row.id, field, value), (
         <span className="drop-actions">

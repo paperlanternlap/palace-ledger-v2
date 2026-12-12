@@ -13,7 +13,7 @@
   border: 1px solid var(--line);
   border-radius: 14px;
   background: var(--paper);
-  box-shadow: 0 12px 32px rgb(68 51 37 / 6%);
+  box-shadow: 0 12px 32px rgb(56 49 51 / 6%);
 }
 
 .queue-directory {
@@ -46,17 +46,17 @@
   align-items: center;
   gap: 4px;
   padding: 0 9px;
-  border: 1px solid #d8c2ad;
+  border: 1px solid #c7bec0;
   border-radius: 8px;
   color: var(--red);
-  background: #fffaf4;
-  font-size: 10px;
+  background: #ffffff;
+  font-size: 12px;
   font-weight: 700;
 }
 
 .add-submission-button:hover {
   border-color: var(--red);
-  box-shadow: 0 5px 12px rgb(68 38 29 / 9%);
+  box-shadow: 0 5px 12px rgb(70 27 37 / 9%);
 }
 
 .queue-tools h2 {
@@ -66,7 +66,7 @@
 
 .queue-tools span {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .queue-status-filter {
@@ -79,7 +79,7 @@
 
 .queue-status-filter > span {
   color: var(--ink);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
 }
 
@@ -91,18 +91,18 @@
   border-radius: 8px;
   color: var(--ink);
   background-color: white;
-  font: inherit;
-  font-size: 11px;
+  font: "Noto Sans Thai", sans-serif;
+  font-size: 12px;
   cursor: pointer;
 }
 
 .queue-status-filter select:hover,
 .queue-status-filter select:focus {
-  border-color: #c99c94;
+  border-color: #d38a9b;
 }
 
 .queue-status-filter select:focus {
-  outline: 3px solid rgba(139, 48, 45, .1);
+  outline: 3px solid rgb(139 45 67 / .1);
 }
 
 .submission-list {
@@ -127,11 +127,11 @@
 
 .submission-row:hover,
 .submission-row.selected {
-  background: #f3ecdf;
+  background: #f0eaeb;
 }
 
 .submission-row.selected {
-  border-color: #ded1bd;
+  border-color: #d1cacc;
 }
 
 .submission-row img,
@@ -140,7 +140,7 @@
   height: 42px;
   border-radius: 50%;
   object-fit: cover;
-  background: #e8dfd1;
+  background: #e5dbde;
 }
 
 .submission-avatar {
@@ -169,7 +169,7 @@
 .submission-row small,
 .submission-row time {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .review-panel {
@@ -188,7 +188,7 @@
 
 .review-header h2 {
   margin: 7px 0 0;
-  font: 700 25px "Noto Serif Thai", serif;
+  font: 700 25px "Noto Sans Thai", sans-serif;
 }
 
 .review-header p {
@@ -235,7 +235,7 @@
   padding: 11px 12px;
   border: 1px solid var(--line);
   border-radius: 10px;
-  background: #fbf8f2;
+  background: #ffffff;
 }
 
 .submission-info span,
@@ -243,7 +243,7 @@
   display: block;
   margin-bottom: 3px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .submission-info strong {
@@ -302,8 +302,8 @@
 
 .review-error {
   margin: 0 0 10px;
-  color: #9a3e3e;
-  font-size: 11px;
+  color: #9d3b52;
+  font-size: 12px;
 }
 
 .review-actions {
@@ -324,8 +324,8 @@
   font-weight: 700;
 }
 
-.review-reject { color: #944646; border-color: #ebcccc; background: #fff6f5; }
-.review-revision { color: #826232; border-color: #e5d4b9; background: #fffaf0; }
+.review-reject { color: #9e3c53; border-color: #ebccd3; background: #fdf8f9; }
+.review-revision { color: #826232; border-color: #d2cccd; background: #ffffff; }
 .review-approve { color: white; border-color: #60734c; background: #60734c; }
 
 .queue-empty,
@@ -367,7 +367,7 @@
   place-items: center;
   border-radius: 50%;
   color: #976632;
-  background: #fff0d8;
+  background: #f2edee;
 }
 
 .queue-setup h2 {
@@ -387,8 +387,8 @@
   padding: 7px 10px;
   border-radius: 7px;
   color: var(--red);
-  background: #f5eee4;
-  font-size: 11px;
+  background: #f3eeef;
+  font-size: 12px;
 }
 
 .submission-modal {
@@ -399,7 +399,7 @@
   overflow-y: auto;
   border-radius: 16px;
   background: var(--paper);
-  box-shadow: 0 26px 70px rgb(39 25 18 / 24%);
+  box-shadow: 0 26px 70px rgb(30 27 28 / 24%);
 }
 
 .submission-modal-icon {
@@ -410,18 +410,18 @@
   margin-bottom: 10px;
   border-radius: 10px;
   color: var(--red);
-  background: #f5e8e1;
+  background: #f1ecee;
 }
 
 .submission-modal h2 {
   margin: 0;
-  font: 700 22px "Noto Serif Thai", serif;
+  font: 700 22px "Noto Sans Thai", sans-serif;
 }
 
 .submission-modal > p {
   margin: 4px 0 18px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .submission-modal form,
@@ -466,8 +466,8 @@
   appearance: none;
   padding-right: 40px;
   background-image:
-    linear-gradient(45deg, transparent 50%, #756a61 50%),
-    linear-gradient(135deg, #756a61 50%, transparent 50%);
+    linear-gradient(45deg, transparent 50%, #726467 50%),
+    linear-gradient(135deg, #726467 50%, transparent 50%);
   background-repeat: no-repeat;
   background-position:
     calc(100% - 18px) 50%,

@@ -1,5 +1,4 @@
 import { supabase } from "../../supabase";
-import { isMissingMapSchema, locationPayload } from "./locationPayload";
 
 export async function getFollowers() {
   let [followers, characters] = await Promise.all([
@@ -70,77 +69,56 @@ export async function getFollowers() {
   };
 }
 
-export function createFollower(values) {
-  return supabase
-    .from("follower_master")
-    .insert({
-      name: values.name,
-      description: values.description || null,
-      cost: values.cost,
-      active: true,
-      owner_character_id: null,
-      status: "idle",
-      avatar_url: values.avatarUrl || null,
-      follower_type: values.followerType,
-      access_areas: values.accessAreas,
-      weekly_mission_limit: values.weeklyMissionLimit,
-    })
-    .select("id")
-    .single();
-}
-
-export async function createFollowerWithTalents(values) {
-  const followerResult = await createFollower(values);
-  if (followerResult.error || !values.talents?.length) return followerResult;
-
-  const talentResult = await supabase.from("follower_talents").insert(
-    values.talents.map((talent) => ({
-      follower_id: followerResult.data.id,
-      talent_key: talent.key,
-      label: talent.label,
-      modifier_percent: talent.modifierPercent,
-    })),
-  );
-
-  if (talentResult.error) {
-    console.error("Created follower but could not save talents", talentResult.error);
-  }
-  return followerResult;
-}
-
-export function updateFollowerWithTalents(followerId, values) {
-  return supabase.rpc("update_follower_with_talents", {
-    p_follower_id: followerId,
-    p_name: values.name,
-    p_avatar_url: values.avatarUrl || null,
-    p_follower_type: values.followerType,
-    p_description: values.description || null,
-    p_access_areas: values.accessAreas,
-    p_cost: values.cost,
-    p_weekly_mission_limit: values.weeklyMissionLimit,
-    p_active: values.active,
-    p_talents: values.talents,
+// เพิ่ม (followerId ว่าง) หรือแก้ผู้ติดตาม พร้อมความถนัดในครั้งเดียว
+export function saveFollowerProfile(followerId, values, traitKeys) {
+  return supabase.rpc("save_follower_profile", {
+    p_follower_id: followerId || null,
+    p_values: values,
+    p_trait_keys: traitKeys,
   });
 }
 
-export function getExplorationLocations() {
-  return supabase
-    .from("exploration_locations")
-    .select("*")
-    .eq("active", true)
-    .order("sort_order", { ascending: true });
+export function getFollowerTraitCatalog() {
+  return supabase.from("follower_trait_catalog").select("*").order("sort_order");
 }
 
 export async function getAllExplorationLocations() {
-  const locations = await supabase
-    .from("exploration_locations")
-    .select("*")
-    .order("sort_order", { ascending: true });
-  if (locations.error) return locations;
-  const notes = await supabase.from("exploration_location_notes").select("location_id,note");
-  if (notes.error) return { data: locations.data, error: null, notesError: notes.error };
-  const byId = new Map((notes.data || []).map((entry) => [entry.location_id, entry.note]));
-  return { data: (locations.data || []).map((entry) => ({ ...entry, admin_note: byId.get(entry.id) || "" })), error: null, notesError: null };
+  const [locations, notes, secrets] = await Promise.all([
+    supabase.from("exploration_locations").select("*").order("sort_order", { ascending: true }),
+    supabase.from("exploration_location_notes").select("location_id,note"),
+    supabase.from("character_secret_locations").select("location_id,character_id"),
+  ]);
+  const error = locations.error || notes.error || secrets.error;
+  if (error) return { data: [], error };
+  const noteById = new Map(notes.data.map((entry) => [entry.location_id, entry.note]));
+  return {
+    data: locations.data.map((entry) => ({
+      ...entry,
+      admin_note: noteById.get(entry.id) || "",
+      secret_character_ids: secrets.data
+        .filter((row) => row.location_id === entry.id)
+        .map((row) => row.character_id),
+    })),
+    error: null,
+  };
+}
+
+// แก้เฉพาะคนที่เพิ่มหรือเอาออก คนที่ถูกจับแล้วทางปิดระหว่างนี้จะไม่ถูกเปิดคืน
+export async function saveSecretLocationAccess(locationId, previousIds, nextIds) {
+  const added = nextIds.filter((id) => !previousIds.includes(id));
+  const removed = previousIds.filter((id) => !nextIds.includes(id));
+  if (removed.length) {
+    const result = await supabase.from("character_secret_locations")
+      .delete().eq("location_id", locationId).in("character_id", removed);
+    if (result.error) return result;
+  }
+  if (added.length) {
+    return supabase.from("character_secret_locations").upsert(
+      added.map((id) => ({ character_id: id, location_id: locationId })),
+      { onConflict: "character_id,location_id", ignoreDuplicates: true },
+    );
+  }
+  return { error: null };
 }
 
 export function saveExplorationLocationNote(locationId, note) {
@@ -151,31 +129,27 @@ export function saveExplorationLocationNote(locationId, note) {
   }, { onConflict: "location_id" });
 }
 
-export async function getExplorationSchemaSupport() {
-  const result = await supabase.from("exploration_locations")
-    .select("map_label,self_character_ids").limit(0);
-  if (isMissingMapSchema(result.error)) return { supported: false, error: null };
-  return { supported: !result.error, error: result.error };
-}
-
-export function createExplorationLocation(values, supportsMap = true) {
-  return supabase
-    .from("exploration_locations")
-    .insert(locationPayload(values, supportsMap))
-    .select()
-    .single();
-}
-
-export function updateExplorationLocation(locationId, values, supportsMap = true) {
-  return supabase
-    .from("exploration_locations")
-    .update({
-      ...locationPayload(values, supportsMap),
-      updated_at: new Date().toISOString(),
-    })
-    .eq("id", locationId)
-    .select()
-    .single();
+export function saveExplorationLocation(locationId, form) {
+  const row = {
+    code: form.code,
+    zone_number: form.zoneNumber,
+    sort_order: form.sortOrder,
+    name: form.name.trim(),
+    short_name: form.shortName.trim(),
+    category: form.category.trim(),
+    summary: form.summary.trim() || null,
+    tags: form.tags,
+    base_success_percent: form.baseSuccessPercent,
+    active: form.active,
+    map_label: form.mapLabel || null,
+    night_kind: form.nightKind,
+    self_character_ids: form.selfCharacterIds,
+    updated_at: new Date().toISOString(),
+  };
+  const query = locationId
+    ? supabase.from("exploration_locations").update(row).eq("id", locationId)
+    : supabase.from("exploration_locations").insert(row);
+  return query.select().single();
 }
 
 export function getCharactersForFollowerAssignment() {
@@ -205,7 +179,7 @@ export async function getFollowerExplorations() {
       *,
       follower:follower_master (name),
       character:characters (character_name, player_name),
-      location:exploration_locations (code, short_name, name, category, tags, base_success_percent),
+      location:exploration_locations (code, short_name, name, category, tags, base_success_percent, night_kind),
       reward:items (name)
     `)
     .order("status", { ascending: false })
@@ -268,7 +242,7 @@ export function cancelFollowerExploration(missionId, reason) {
 export function getExplorationDrops(locationId) {
   let query = supabase
     .from("exploration_drops")
-    .select("id, location_id, roll_min, roll_max, item_id, quantity, news, item:items(name)")
+    .select("id, location_id, roll_min, roll_max, item_id, quantity, news, time_of_day, item:items(name)")
     .order("roll_min");
   if (locationId) query = query.eq("location_id", locationId);
   return query;
@@ -282,6 +256,7 @@ export function saveExplorationDrop(drop) {
     item_id: drop.item_id ? Number(drop.item_id) : null,
     quantity: Number(drop.quantity) || 1,
     news: drop.news?.trim() || null,
+    time_of_day: drop.time_of_day || "any",
   };
   return drop.id
     ? supabase.from("exploration_drops").update(values).eq("id", drop.id).select().single()
@@ -292,9 +267,10 @@ export function deleteExplorationDrop(id) {
   return supabase.from("exploration_drops").delete().eq("id", id);
 }
 
-export function findDropForRoll(drops, locationId, roll) {
+export function findDropForRoll(drops, locationId, roll, timeOfDay = "day") {
   if (roll == null) return null;
   return drops.find((drop) => drop.location_id === locationId
+    && ["any", timeOfDay].includes(drop.time_of_day || "any")
     && roll >= drop.roll_min && roll <= drop.roll_max) || null;
 }
 

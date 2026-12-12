@@ -5,7 +5,7 @@ export const BEAT_KINDS = [
   { id: "news", label: "ข่าวที่อาจได้" },
   { id: "secret", label: "ความลับใหญ่" },
   { id: "rumor", label: "ข่าวลือเมื่อพลาด" },
-  { id: "warning", label: "คำเตือนแม่งาน" },
+  { id: "warning", label: "คำเตือนทีมงาน" },
 ];
 
 export const OUTCOMES = [
@@ -16,7 +16,7 @@ export const OUTCOMES = [
 ];
 
 const BEAT_COLUMNS =
-  "id,location_id,kind,outcomes,open_week,close_week,content,rumor_level,once_per_player,active,sort_order";
+  "id,location_id,kind,outcomes,open_week,close_week,content,rumor_level,time_of_day,once_per_player,active,sort_order";
 
 export function isMissingStorySchema(error) {
   return Boolean(error && (error.code === "42P01" || error.code === "PGRST205"));
@@ -58,6 +58,7 @@ function beatPayload(form) {
     close_week: week(form.closeWeek),
     content: form.content.trim(),
     rumor_level: form.rumorLevel || null,
+    time_of_day: form.timeOfDay,
     once_per_player: form.oncePerPlayer,
     active: form.active,
     updated_at: new Date().toISOString(),

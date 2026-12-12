@@ -34,17 +34,14 @@ function LoginForm() {
     <main className="auth-page">
       <section className="login-card">
         <div className="login-brand">
-          <div className="brand-mark">紅</div>
-          <div>
-            <h1>หลันโจว</h1>
-            <p>PALACE LEDGER · STAFF</p>
-          </div>
+          <div className="brand-mark" lang="zh">红墙秘史</div>
+          <p>ทีมงาน</p>
         </div>
 
         <div className="auth-icon">
           <KeyRound size={23} />
         </div>
-        <h2>เข้าสู่ระบบสตาฟ</h2>
+        <h2>เข้าสู่ระบบทีมงาน</h2>
         <p className="auth-description">
           ใช้บัญชีที่ได้รับสิทธิ์จากผู้ดูแลระบบเท่านั้น
         </p>
@@ -99,7 +96,7 @@ function AccessDenied({ email }) {
         <div className="auth-icon denied">
           <UserX size={24} />
         </div>
-        <h2>บัญชีนี้ไม่มีสิทธิ์สตาฟ</h2>
+        <h2>บัญชีนี้ไม่มีสิทธิ์ทีมงาน</h2>
         <p>
           เข้าสู่ระบบด้วย <strong>{email}</strong> สำเร็จ
           แต่ยังไม่อยู่ในรายชื่อ staff_members
@@ -118,7 +115,7 @@ function LoadingScreen() {
     <main className="auth-page">
       <section className="auth-loading">
         <ShieldCheck size={28} />
-        <p>กำลังตรวจสอบสิทธิ์สตาฟ...</p>
+        <p>กำลังตรวจสอบสิทธิ์ทีมงาน...</p>
       </section>
     </main>
   );

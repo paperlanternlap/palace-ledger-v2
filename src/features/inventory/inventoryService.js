@@ -16,62 +16,6 @@ export function getAcquisitionChannels() {
     .order("npc_name", { ascending: true });
 }
 
-export function createCatalogItem({
-  name,
-  description,
-  cost,
-  priceCurrency,
-  fulfillmentType,
-  shopAvailable,
-  isLimited,
-  stockQuantity,
-  lowStockThreshold,
-  acquisitionType,
-  catalogVisibility,
-  acquisitionRequiresRoll,
-  acquisitionSuccessPercent,
-  minimumFavor,
-  allowedRankGroups,
-  commandFavorThreshold,
-  fulfillmentDaysMin,
-  fulfillmentDaysMax,
-  autoFulfill,
-  acquisitionChannelId,
-  acquisitionRiskLevel,
-  failureConsequence,
-  criticalFailureConsequence,
-}) {
-  return supabase
-    .from("items")
-    .insert({
-      name,
-      description: description || null,
-      cost,
-      price_currency: priceCurrency,
-      fulfillment_type: fulfillmentType,
-      shop_available: shopAvailable,
-      is_limited: isLimited,
-      stock_quantity: isLimited ? stockQuantity : 0,
-      low_stock_threshold: lowStockThreshold,
-      acquisition_type: acquisitionType,
-      catalog_visibility: catalogVisibility,
-      acquisition_requires_roll: acquisitionRequiresRoll,
-      acquisition_success_percent: acquisitionSuccessPercent,
-      minimum_favor: minimumFavor,
-      allowed_rank_groups: allowedRankGroups?.length ? allowedRankGroups : null,
-      command_favor_threshold: commandFavorThreshold,
-      fulfillment_days_min: fulfillmentDaysMin,
-      fulfillment_days_max: fulfillmentDaysMax,
-      auto_fulfill: autoFulfill,
-      acquisition_channel_id: acquisitionChannelId || null,
-      acquisition_risk_level: acquisitionRiskLevel,
-      failure_consequence: failureConsequence || null,
-      critical_failure_consequence: criticalFailureConsequence || null,
-    })
-    .select()
-    .single();
-}
-
 export function adjustItemStock(itemId, quantityChange, note) {
   return supabase.rpc("adjust_item_stock", {
     p_item_id: itemId,
@@ -86,88 +30,68 @@ export function deleteCatalogItem(itemId) {
   });
 }
 
-export async function updateCatalogItem({
-  id,
-  name,
-  description,
-  cost,
-  priceCurrency,
-  fulfillmentType,
-  shopAvailable,
-  useCategory,
-  defaultChannel,
-  requiresTarget,
-  requiresRoll,
-  actionTemplate,
-  active,
-  acquisitionType,
-  catalogVisibility,
-  acquisitionRequiresRoll,
-  acquisitionSuccessPercent,
-  minimumFavor,
-  allowedRankGroups,
-  commandFavorThreshold,
-  fulfillmentDaysMin,
-  fulfillmentDaysMax,
-  autoFulfill,
-  acquisitionChannelId,
-  acquisitionRiskLevel,
-  failureConsequence,
-  criticalFailureConsequence,
-}) {
-  const detailsResult = await supabase.rpc("update_catalog_item_details", {
-    p_item_id: id,
-    p_name: name,
-    p_description: description || null,
-    p_cost: cost,
-    p_use_category: useCategory,
-    p_default_channel: defaultChannel || null,
-    p_requires_target: requiresTarget,
-    p_requires_roll: requiresRoll,
-    p_action_template: actionTemplate,
-    p_active: active,
+// แก้ของเดิมต้องผ่าน RPC ก่อน เพราะคลังของผู้เล่นอ้างไอเท็มด้วยชื่อ
+async function updateExistingItem(item, row) {
+  const details = await supabase.rpc("update_catalog_item_details", {
+    p_item_id: item.id,
+    p_name: row.name,
+    p_description: row.description,
+    p_cost: row.cost,
+    p_use_category: row.use_category,
+    p_default_channel: row.default_channel,
+    p_requires_target: row.requires_target,
+    p_requires_roll: row.requires_roll,
+    p_action_template: row.action_template,
+    p_active: row.active,
   });
-  if (detailsResult.error) return detailsResult;
+  if (details.error) return details;
+  return supabase.from("items").update(row).eq("id", item.id).select("id").single();
+}
 
-  const shopResult = await supabase.rpc("set_item_shop_availability", {
-    p_item_id: id,
-    p_shop_available: shopAvailable,
-  });
-  if (shopResult.error) return shopResult;
+// ของชิ้นอื่นที่อ้างชื่อเดิมเป็นตัวป้องกัน ต้องเปลี่ยนตาม ไม่งั้นจะกันไม่ได้
+async function renameInCounters(items, oldName, newName) {
+  for (const entry of items) {
+    const changes = {};
+    for (const field of ["counter_items", "counter_reduce_items"]) {
+      if (entry[field]?.includes(oldName)) {
+        changes[field] = entry[field].map((name) => (name === oldName ? newName : name));
+      }
+    }
+    if (!Object.keys(changes).length) continue;
+    const result = await supabase.from("items").update(changes).eq("id", entry.id);
+    if (result.error) return result;
+  }
+  return { error: null };
+}
 
-  const acquisitionResult = await supabase
-    .from("items")
-    .update({
-      acquisition_type: acquisitionType,
-      catalog_visibility: catalogVisibility,
-      acquisition_requires_roll: acquisitionRequiresRoll,
-      acquisition_success_percent: acquisitionSuccessPercent,
-      minimum_favor: minimumFavor,
-      allowed_rank_groups: allowedRankGroups?.length ? allowedRankGroups : null,
-      command_favor_threshold: commandFavorThreshold,
-      fulfillment_days_min: fulfillmentDaysMin,
-      fulfillment_days_max: fulfillmentDaysMax,
-      auto_fulfill: autoFulfill,
-      acquisition_channel_id: acquisitionChannelId || null,
-      acquisition_risk_level: acquisitionRiskLevel,
-      failure_consequence: failureConsequence || null,
-      critical_failure_consequence: criticalFailureConsequence || null,
-    })
-    .eq("id", id);
-  if (acquisitionResult.error) return acquisitionResult;
+// note เป็น null = ไม่แตะโน้ตทีมงาน
+export async function saveCatalogItem({ item, row, note, items }) {
+  const saved = item
+    ? await updateExistingItem(item, row)
+    : await supabase.from("items").insert(row).select("id").single();
+  if (saved.error) return saved;
 
-  return supabase.rpc("set_item_purchase_settings", {
-    p_item_id: id,
-    p_price_currency: priceCurrency,
-    p_fulfillment_type: fulfillmentType,
-  });
+  if (item && item.name !== row.name) {
+    const renamed = await renameInCounters(
+      items.filter((entry) => entry.id !== item.id), item.name, row.name,
+    );
+    if (renamed.error) return renamed;
+  }
+  if (note === null || (!item && !note)) return saved;
+  const noteResult = await saveItemGmNote(saved.data.id, note);
+  // สร้างใหม่แล้วโน้ตพลาด ห้ามบอกว่าสร้างไม่สำเร็จ เพราะจะกดสร้างซ้ำ
+  if (noteResult.error && !item) {
+    window.alert("สร้างไอเท็มแล้ว แต่บันทึกโน้ตทีมงานไม่สำเร็จ เปิดไอเท็มแล้วใส่โน้ตอีกครั้ง");
+    return saved;
+  }
+  return noteResult.error ? noteResult : saved;
 }
 
 export function getItemGmNote(itemId) {
   return supabase.from("item_gm_notes").select("note").eq("item_id", itemId).maybeSingle();
 }
 
-export function saveItemGmNote(itemId, note) {
+function saveItemGmNote(itemId, note) {
   return supabase
     .from("item_gm_notes")
     .upsert({ item_id: itemId, note, updated_at: new Date().toISOString() });

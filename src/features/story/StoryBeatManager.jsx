@@ -11,6 +11,7 @@ import {
   saveStoryBeat,
   saveStoryState,
 } from "./storyService";
+import { timeOfDayOptions } from "../followers/followerLabels";
 import "./story.css";
 
 const METERS = [
@@ -27,6 +28,7 @@ const emptyBeat = (locationId) => ({
   closeWeek: "",
   content: "",
   rumorLevel: "",
+  timeOfDay: "any",
   oncePerPlayer: false,
   active: true,
 });
@@ -40,6 +42,7 @@ function beatToForm(beat) {
     closeWeek: beat.close_week ?? "",
     content: beat.content,
     rumorLevel: beat.rumor_level || "",
+    timeOfDay: beat.time_of_day || "any",
     oncePerPlayer: beat.once_per_player,
     active: beat.active,
   };
@@ -256,6 +259,12 @@ export function StoryBeatManager() {
                   </select>
                 </label>
                 <label>
+                  <span>ช่วงเวลา</span>
+                  <select value={form.timeOfDay} onChange={(event) => setForm({ ...form, timeOfDay: event.target.value })}>
+                    {timeOfDayOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+                  </select>
+                </label>
+                <label>
                   <span>เปิดสัปดาห์</span>
                   <input type="number" min="1" max="60" value={form.openWeek} placeholder="ทุกสัปดาห์"
                     onChange={(event) => setForm({ ...form, openWeek: event.target.value })} />
@@ -283,7 +292,7 @@ export function StoryBeatManager() {
                 ))}
               </fieldset>
               <label>
-                <span>เนื้อความ (สิ่งที่แม่งานจะตอบ หรือแนวทาง)</span>
+                <span>เนื้อความ (สิ่งที่ทีมงานจะตอบ หรือแนวทาง)</span>
                 <textarea rows={4} value={form.content} onChange={(event) => setForm({ ...form, content: event.target.value })} />
               </label>
               <div className="story-form-row story-form-flags">
@@ -320,6 +329,7 @@ export function StoryBeatManager() {
                       <div>
                         <span className="story-chip">{weekRange(beat)}</span>
                         <span className="story-chip">{beat.outcomes.map((id) => outcomeLabel[id]).join(" / ")}</span>
+                        {["day", "night"].includes(beat.time_of_day) && <span className="story-chip">เฉพาะ{timeOfDayOptions.find((option) => option.value === beat.time_of_day).label}</span>}
                         {beat.rumor_level && <span className="story-chip">ข่าว{data.rooms.find((room) => room.level === beat.rumor_level)?.label}</span>}
                         {beat.once_per_player && <span className="story-chip">ครั้งเดียวต่อคน</span>}
                         <span className={`story-chip ${open ? "is-open" : "is-closed"}`}>{open ? "เปิดอยู่ตอนนี้" : "ยังไม่เปิด/ปิดแล้ว"}</span>

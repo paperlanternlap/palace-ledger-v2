@@ -274,7 +274,7 @@ export function CreateItemRequestModal({ onClose, onCreated }) {
             <textarea
               rows="3"
               value={form.details}
-              placeholder="บริบท วิธีใช้ ขอบเขตผล และข้อมูลที่แม่งานควรรู้"
+              placeholder="บริบท วิธีใช้ ขอบเขตผล และข้อมูลที่ทีมงานควรรู้"
               onChange={(event) => update("details", event.target.value)}
             />
           </label>

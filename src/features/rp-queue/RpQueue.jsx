@@ -290,7 +290,7 @@ function ReviewPanel({ submission, onReviewed, guidelines, submissions }) {
         </div>
 
         <label>
-          หมายเหตุจากสตาฟ
+          หมายเหตุจากทีมงาน
           <textarea
             rows="3"
             value={note}
@@ -432,7 +432,7 @@ export function RpQueue() {
         <h2>คิวตรวจผลงานพร้อมแล้ว แต่ฐานข้อมูลยังไม่มีตาราง</h2>
         <p>
           รันไฟล์ migration ที่เตรียมไว้ใน Supabase SQL Editor
-          แล้วเพิ่มบัญชีสตาฟก่อนเปิดใช้งานจริง
+          แล้วเพิ่มบัญชีทีมงานก่อนเปิดใช้งานจริง
         </p>
         <code>supabase/migrations/20260729_create_rp_queue.sql</code>
       </section>

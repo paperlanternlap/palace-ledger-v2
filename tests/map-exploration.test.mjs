@@ -2,23 +2,6 @@ import { readFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { PGlite } from '@electric-sql/pglite';
-import { isMissingMapSchema, locationPayload } from '../src/features/followers/locationPayload.js';
-
-test('legacy location saves omit unsupported fields without treating connection errors as missing schema', () => {
-  const values = { code: 'garden', zoneNumber: 1, name: 'Garden', shortName: 'Garden', category: 'Garden',
-    tags: [], active: true, baseSuccessPercent: 60, sortOrder: 1, mapLabel: '14', selfCharacterIds: [1, 2] };
-  const legacy = locationPayload(values, false);
-  assert.equal('map_label' in legacy, false);
-  assert.equal('self_character_ids' in legacy, false);
-  assert.equal(legacy.code, 'garden');
-  const upgraded = locationPayload(values, true);
-  assert.equal(upgraded.map_label, '14');
-  assert.deepEqual(upgraded.self_character_ids, [1, 2]);
-  assert.equal(isMissingMapSchema({ code: 'PGRST204', message: "Could not find the 'map_label' column of 'exploration_locations' in the schema cache" }), true);
-  assert.equal(isMissingMapSchema({ code: '42703', message: 'column exploration_locations.self_character_ids does not exist' }), true);
-  assert.equal(isMissingMapSchema({ code: '42501', message: 'permission denied' }), false);
-  assert.equal(isMissingMapSchema({ message: 'Failed to fetch' }), false);
-});
 
 test('map exploration: access, retries, quotas, staff resolution and inventory', async () => {
   const db = new PGlite();

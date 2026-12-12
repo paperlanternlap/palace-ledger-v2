@@ -40,7 +40,7 @@ const statusLabels = {
   submitted: "รอตรวจ",
   revision: "ส่งกลับแก้ไข",
   approved: "อนุมัติแล้ว",
-  action_pending: "รอแม่งานดำเนินการ",
+  action_pending: "รอทีมงานดำเนินการ",
   awaiting_player: "รอผู้เล่นตอบหรือทอย",
   completed: "เสร็จสิ้น",
   rejected: "ไม่อนุมัติ",
@@ -285,7 +285,7 @@ function RequestDetail({ request, onChanged }) {
       <section className="item-request-detail request-empty">
         <ClipboardList size={30} />
         <strong>เลือกคำร้องเพื่อดูสิ่งที่ต้องทำ</strong>
-        <span>รายละเอียด แผน และ checklist ของแม่งานจะแสดงตรงนี้</span>
+        <span>รายละเอียด แผน และรายการงานของทีมงานจะแสดงตรงนี้</span>
       </section>
     );
   }
@@ -305,7 +305,7 @@ function RequestDetail({ request, onChanged }) {
       return;
     }
     if (status === "completed" && !allTasksDone) {
-      setError("กรุณาทำ checklist ให้ครบก่อนปิดคำร้อง");
+      setError("กรุณาทำรายการงานให้ครบก่อนปิดคำร้อง");
       return;
     }
     setBusy(true);
@@ -333,7 +333,7 @@ function RequestDetail({ request, onChanged }) {
     );
     setBusy(false);
     if (taskError) {
-      setError(taskError.message || "บันทึก checklist ไม่สำเร็จ");
+      setError(taskError.message || "บันทึกรายการงานไม่สำเร็จ");
       return;
     }
     onChanged(request.id, true);
@@ -466,7 +466,7 @@ function RequestDetail({ request, onChanged }) {
                     ? "รอการตอบกลับจากผู้เล่น"
                     : task.task_type === "validation"
                       ? "ขั้นตรวจสอบ"
-                      : "งานของแม่งาน"}
+                      : "งานของทีมงาน"}
                 </small>
               </span>
             </button>
@@ -531,7 +531,7 @@ function RequestDetail({ request, onChanged }) {
                   className="request-approve"
                   disabled={busy || !allTasksDone}
                   onClick={() => changeStatus("completed")}
-                  title={!allTasksDone ? "ทำ checklist ให้ครบก่อน" : undefined}
+                  title={!allTasksDone ? "ทำรายการงานให้ครบก่อน" : undefined}
                 >
                   <Check size={15} /> ปิดคำร้อง
                 </button>
@@ -624,7 +624,7 @@ export function ItemRequestQueue() {
           <div className="item-request-tools">
             <div className="request-directory-heading">
               <div>
-                <h2>คำร้องและงานแม่งาน</h2>
+                <h2>คำร้อง</h2>
                 <span>{filteredRequests.length} รายการ</span>
               </div>
               <button

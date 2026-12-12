@@ -1,13 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   BrainCircuit,
-  ChevronDown,
   DoorOpen,
   MapPin,
   Pencil,
   Plus,
   Search,
-  Sparkles,
   UserRoundCheck,
   Users,
 } from "lucide-react";
@@ -15,17 +13,14 @@ import {
   ListPagination,
 } from "../../components/ui/ListPagination";
 import { useListPagination } from "../../components/ui/useListPagination";
-import {
-  AssignFollowerModal,
-  CreateFollowerModal,
-  EditFollowerModal,
-} from "./FollowerModal";
+import { AssignFollowerModal, FollowerFormModal } from "./FollowerModal";
 import {
   getFollowers,
   releaseFollower,
 } from "./followerService";
 import { FollowerLocationManager } from "./FollowerLocationManager";
 import { FollowerTraitList } from "./FollowerTraitList";
+import { slotLabels, sourceLabels, typeLabels } from "./followerLabels";
 
 const statusLabels = {
   available: "พร้อมรับสมัคร",
@@ -35,102 +30,9 @@ const statusLabels = {
   retired: "คืนวังแล้ว",
 };
 
-const sourceLabels = {
-  shop: "จากร้าน",
-  retinue: "ประจำตำแหน่ง",
-  event: "จากเหตุการณ์",
-};
-
-const slotLabels = {
-  maid: "นางกำนัล",
-  eunuch: "ขันที",
-  guard: "องครักษ์",
-};
-
 function TierBadge({ tier }) {
   if (!tier) return null;
   return <em className={`follower-tier tier-${tier.toLowerCase()}`}>{tier}</em>;
-}
-
-const typeLabels = {
-  close_maid: "นางกำนัลใกล้ชิด",
-  maid: "นางกำนัลทั่วไป",
-  eunuch: "ขันที",
-  kitchen: "คนจากห้องเครื่อง",
-  gardener: "คนสวน",
-  physician: "หมอ / ผู้ช่วยแพทย์",
-  guard: "ทหาร / องครักษ์",
-  merchant: "พ่อค้า",
-  tailor: "ช่างเย็บปัก",
-  scribe: "เสมียน",
-  courier: "คนส่งของ",
-  ritual_attendant: "ผู้ดูแลงานพิธี",
-  other: "อื่น ๆ",
-  observant_maid: "นางกำนัลฝ่ายจิปาถะ",
-  seamstress: "นางกำนัลฝ่ายเย็บปัก",
-  devout_maid: "นางกำนัลฝ่ายพิธีการ",
-  young_eunuch: "ขันทีฝึกหัด",
-  literate_eunuch: "ขันทีฝ่ายหอจดหมายเหตุ",
-  veteran: "ทหารผ่านศึก",
-  physician_aide: "ผู้ช่วยแพทย์",
-  cook: "คนฝ่ายห้องเครื่อง",
-  temple: "คนจากวัด",
-  craftsman: "ช่าง",
-  messenger: "คนส่งสาร",
-  child: "คนรับใช้วัยเด็ก",
-  lady_in_waiting: "นางกำนัลรับใช้ใกล้ชิด",
-  food_taster: "นางกำนัลผู้ตรวจพิษ",
-  kitchen_maid: "นางกำนัลฝ่ายห้องเครื่อง",
-  messenger_maid: "นางกำนัลผู้ส่งสาร",
-  incense_maid: "นางกำนัลผู้ดูแลเครื่องหอม",
-  senior_eunuch: "ขันทีรับใช้ใกล้ชิด",
-  courier_eunuch: "ขันทีผู้ส่งของ",
-  gate_eunuch: "ขันทีผู้เฝ้าประตูตำหนัก",
-  ledger_eunuch: "ขันทีฝ่ายคลังของ",
-  escort_guard: "องครักษ์ส่วนพระองค์",
-  post_guard: "ทหารยามประจำการ",
-};
-
-const talentGroupDefinitions = [
-  {
-    id: "intelligence",
-    label: "ข่าวสารและการสืบค้น",
-    keys: ["ข่าว", "ข่าวห้องเครื่อง", "ข่าววังหลัง", "ข่าวพระสนม", "การเมือง", "ติดตามคน", "ความลับ", "บุคคลเข้าออก"],
-  },
-  {
-    id: "medicine",
-    label: "แพทย์และธรรมชาติ",
-    keys: ["สวน", "สมุนไพร", "การแพทย์", "ยา"],
-  },
-  {
-    id: "resources",
-    label: "ครัวและทรัพยากร",
-    keys: ["อาหาร", "วัตถุดิบ"],
-  },
-  {
-    id: "craft",
-    label: "งานช่างและพิธีการ",
-    keys: ["เครื่องแต่งกาย", "งานฝีมือ", "พิธีการ", "คัมภีร์"],
-  },
-  {
-    id: "commerce",
-    label: "การค้าและเอกสาร",
-    keys: ["การค้า", "เอกสาร", "การเงิน"],
-  },
-  {
-    id: "field",
-    label: "การเดินทางและความปลอดภัย",
-    keys: ["การเดินทาง", "ประตู", "อาวุธ"],
-  },
-];
-
-function getTalentGroup(talentKey) {
-  return (
-    talentGroupDefinitions.find((group) => group.keys.includes(talentKey)) || {
-      id: "other",
-      label: "ความถนัดอื่น ๆ",
-    }
-  );
 }
 
 function FollowerList({ followers, selectedId, loading, onSelect }) {
@@ -188,31 +90,13 @@ function FollowerList({ followers, selectedId, loading, onSelect }) {
   );
 }
 
-function TagGroup({ icon: Icon, title, tags, emptyText }) {
-  return (
-    <div className="follower-tag-group">
-      <div>
-        <Icon size={16} />
-        <strong>{title}</strong>
-      </div>
-      <div>
-        {tags?.length ? (
-          tags.map((tag) => <span key={tag}>{tag}</span>)
-        ) : (
-          <small>{emptyText}</small>
-        )}
-      </div>
-    </div>
-  );
-}
-
 function FollowerDetail({ follower, busy, onAssign, onEdit, onRelease }) {
   if (!follower) {
     return (
       <section className="follower-detail follower-empty">
         <UserRoundCheck size={30} />
         <strong>เลือกผู้ติดตามเพื่อดูข้อมูล</strong>
-        <span>เจ้าของ ความสามารถ และพื้นที่เข้าถึงจะแสดงตรงนี้</span>
+        <span>เจ้าของ ประวัติ และความถนัดจะแสดงตรงนี้</span>
       </section>
     );
   }
@@ -264,7 +148,7 @@ function FollowerDetail({ follower, busy, onAssign, onEdit, onRelease }) {
         )}
         {follower.slot_kind && (
           <div>
-            <span>slot</span>
+            <span>นับเป็น</span>
             <strong>{slotLabels[follower.slot_kind] || follower.slot_kind}</strong>
           </div>
         )}
@@ -295,8 +179,8 @@ function FollowerDetail({ follower, busy, onAssign, onEdit, onRelease }) {
 
       {(follower.strength || follower.weakness || follower.palace_informant) && (
         <div className="follower-traits">
-          {follower.strength && <p><b>จุดเด่น</b> {follower.strength}</p>}
-          {follower.weakness && <p><b>ข้อเสีย</b> {follower.weakness}</p>}
+          {follower.strength && <p><b>จุดเด่น (ผู้เล่นไม่เห็น)</b> {follower.strength}</p>}
+          {follower.weakness && <p><b>ข้อเสีย (ผู้เล่นไม่เห็น)</b> {follower.weakness}</p>}
           {follower.palace_informant && (
             <p className="follower-informant">
               <b>หูตาของวัง</b> วังจัดคนนี้มาให้ เรื่องลับที่ส่งไปทำรั่วถึงเบื้องบนได้ง่ายกว่าคนที่ซื้อมาเอง
@@ -340,35 +224,18 @@ function FollowerDetail({ follower, busy, onAssign, onEdit, onRelease }) {
             <strong>ทักษะ / ข้อเสีย</strong>
           </div>
           <div>
-            {follower.talents?.length ? (
-              follower.talents.map((talent) => (
-                <span
-                  key={talent.id || talent.talent_key}
-                  className={talent.modifier_percent < 0 ? "negative" : "positive"}
-                >
-                  {talent.label || talent.talent_key}{" "}
-                  <b>
-                    {talent.modifier_percent > 0 ? "+" : ""}
-                    {talent.modifier_percent}%
-                  </b>
-                </span>
-              ))
-            ) : null}
             <FollowerTraitList traits={follower.traits} />
           </div>
         </div>
-        <TagGroup
-          icon={Sparkles}
-          title="พื้นที่เข้าถึง"
-          tags={follower.access_areas}
-          emptyText="ยังไม่ระบุพื้นที่"
-        />
-        <TagGroup
-          icon={MapPin}
-          title="สถานะจากฐานเดิม"
-          tags={[follower.status || "idle"]}
-          emptyText="idle"
-        />
+        {follower.access_areas?.length > 0 && (
+          <div className="follower-tag-group">
+            <div>
+              <MapPin size={16} />
+              <strong>ส่งได้เฉพาะ</strong>
+            </div>
+            <div>{follower.access_areas.map((area) => <span key={area}>{area}</span>)}</div>
+          </div>
+        )}
       </div>
 
       <div className="follower-actions">
@@ -417,7 +284,6 @@ export function FollowerManager() {
   const [editing, setEditing] = useState(null);
   const [assigning, setAssigning] = useState(null);
   const [section, setSection] = useState("registry");
-  const [showInsights, setShowInsights] = useState(false);
 
   async function loadFollowers(preferredId, preserveCurrent = true) {
     setLoading(true);
@@ -459,10 +325,7 @@ export function FollowerManager() {
         typeLabels[follower.follower_type],
         follower.owner?.character_name,
         follower.owner?.player_name,
-        ...(follower.talents || []).flatMap((talent) => [
-          talent.talent_key,
-          talent.label,
-        ]),
+        ...(follower.traits || []).map((trait) => trait.label),
         ...(follower.access_areas || []),
       ]
         .filter(Boolean)
@@ -475,26 +338,6 @@ export function FollowerManager() {
   const overview = useMemo(() => {
     const statusCount = (status) =>
       followers.filter((follower) => follower.view_status === status).length;
-    const talentCounts = followers.reduce((result, follower) => {
-      (follower.talents || []).forEach((talent) => {
-        const talentKey = talent.talent_key || "อื่น ๆ";
-        const label = talent.label || talentKey;
-        const id = `${talentKey}::${label}`;
-        result[id] = result[id] || {
-          key: talentKey,
-          label,
-          count: 0,
-        };
-        result[id].count += 1;
-      });
-      return result;
-    }, {});
-    const areaCounts = followers.reduce((result, follower) => {
-      (follower.access_areas || []).forEach((area) => {
-        result[area] = (result[area] || 0) + 1;
-      });
-      return result;
-    }, {});
 
     return {
       total: followers.length - statusCount("retired"),
@@ -503,21 +346,6 @@ export function FollowerManager() {
       onMission: statusCount("on_mission"),
       unavailable: statusCount("unavailable"),
       retired: statusCount("retired"),
-      talentGroups: Object.values(talentCounts)
-        .sort((a, b) => b.count - a.count)
-        .reduce((groups, talent) => {
-          const group = getTalentGroup(talent.key);
-          const current = groups.find((item) => item.id === group.id);
-          if (current) {
-            current.items.push(talent);
-          } else {
-            groups.push({ ...group, items: [talent] });
-          }
-          return groups;
-        }, []),
-      areas: Object.entries(areaCounts)
-        .sort((a, b) => b[1] - a[1])
-        .slice(0, 6),
     };
   }, [followers]);
 
@@ -555,7 +383,7 @@ export function FollowerManager() {
             </h2>
             <p>
               {section === "registry"
-                ? "ดูสถานะ เจ้าของ ความสามารถ และพื้นที่เข้าถึงของผู้ติดตาม"
+                ? "ดูเจ้าของ ประวัติ และความถนัดของผู้ติดตาม"
                 : "กำหนดสถานที่ที่ผู้เล่นเลือกสำรวจ Tag ที่เกี่ยวข้อง และโอกาสสำเร็จพื้นฐาน"}
             </p>
           </div>
@@ -612,65 +440,7 @@ export function FollowerManager() {
                   <option value="event">จากเหตุการณ์</option>
                 </select>
               </label>
-              <button
-                type="button"
-                className={`follower-insights-trigger ${showInsights ? "active" : ""}`}
-                aria-expanded={showInsights}
-                onClick={() => setShowInsights((current) => !current)}
-              >
-                <BrainCircuit size={15} />
-                ดูภาพรวมความถนัดและพื้นที่
-                <ChevronDown size={14} />
-              </button>
             </div>
-            {showInsights && (
-              <div className="follower-insights">
-                <div>
-                  <span className="follower-insight-title">
-                    <BrainCircuit size={15} /> สายความถนัดที่มี
-                  </span>
-                  <div>
-                    {overview.talentGroups.length ? (
-                      <div className="follower-talent-groups">
-                        {overview.talentGroups.map((group) => (
-                          <section className="follower-talent-cluster" key={group.id}>
-                            <h4>
-                              {group.label}
-                              <span>{group.items.length}</span>
-                            </h4>
-                            <div>
-                              {group.items.map((talent) => (
-                                <span key={`${talent.key}-${talent.label}`}>
-                                  {talent.label} <strong>{talent.count}</strong>
-                                </span>
-                              ))}
-                            </div>
-                          </section>
-                        ))}
-                      </div>
-                    ) : (
-                      <small>ยังไม่มีข้อมูลสกิล</small>
-                    )}
-                  </div>
-                </div>
-                <div>
-                  <span className="follower-insight-title">
-                    <MapPin size={15} /> พื้นที่ที่เข้าถึงได้
-                  </span>
-                  <div>
-                    {overview.areas.length ? (
-                      overview.areas.map(([area, count]) => (
-                        <span key={area}>
-                          {area} <strong>{count}</strong>
-                        </span>
-                      ))
-                    ) : (
-                      <small>เพิ่มพื้นที่ให้ผู้ติดตามเพื่อเตรียมระบบสำรวจ</small>
-                    )}
-                  </div>
-                </div>
-              </div>
-            )}
           </div>
         )}
 
@@ -744,9 +514,9 @@ export function FollowerManager() {
       </section>
 
       {showCreate && (
-        <CreateFollowerModal
+        <FollowerFormModal
           onClose={() => setShowCreate(false)}
-          onCreated={async (followerId) => {
+          onSaved={async (followerId) => {
             setShowCreate(false);
             await loadFollowers(followerId);
           }}
@@ -766,7 +536,7 @@ export function FollowerManager() {
       )}
 
       {editing && (
-        <EditFollowerModal
+        <FollowerFormModal
           follower={editing}
           onClose={() => setEditing(null)}
           onSaved={async (followerId) => {

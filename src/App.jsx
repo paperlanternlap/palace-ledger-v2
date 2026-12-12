@@ -21,6 +21,7 @@ import {
   filterCharacters,
   formatNumber,
 } from "./features/characters/utils";
+import { getStaffWorkCounts } from "./features/overview/overviewService";
 import { signOut } from "./features/auth/authService";
 import { getStaffPageTitle } from "./config/staffNavigation";
 import {
@@ -50,12 +51,28 @@ function StaffApp({ staff, user }) {
   const [submitting, setSubmitting] = useState(false);
   const [notice, setNotice] = useState(null);
   const [loggingOut, setLoggingOut] = useState(false);
+  const [workCounts, setWorkCounts] = useState({});
 
   useEffect(() => {
     if (!notice) return undefined;
     const timer = window.setTimeout(() => setNotice(null), 4000);
     return () => window.clearTimeout(timer);
   }, [notice]);
+
+  // เลขงานค้างข้างเมนู: โหลดใหม่เมื่อเปลี่ยนหน้า และทุก 2 นาที
+  useEffect(() => {
+    let active = true;
+    const refresh = async () => {
+      const result = await getStaffWorkCounts();
+      if (active) setWorkCounts(result.counts);
+    };
+    refresh();
+    const timer = window.setInterval(refresh, 120000);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+    };
+  }, [activePage]);
 
   const loadCharacters = useCallback(async (preferredId) => {
     setLoading(true);
@@ -160,6 +177,7 @@ function StaffApp({ staff, user }) {
         onNavigate={setActivePage}
         staffName={staff.display_name?.trim() || user.email || "ทีมงาน"}
         loggingOut={loggingOut}
+        workCounts={workCounts}
         onSignOut={async () => {
           setLoggingOut(true);
           await signOut();
@@ -168,7 +186,7 @@ function StaffApp({ staff, user }) {
 
       <main className="main-content flex h-screen min-h-0 flex-col overflow-hidden">
         <header className="page-header flex h-9 shrink-0 items-center justify-between">
-          <h1 className="!text-lg !leading-none">
+          <h1 className="!text-lg !leading-relaxed">
             {getStaffPageTitle(activePage)}
           </h1>
           <div className="page-header-actions">

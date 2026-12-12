@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { CheckCircle2, Compass, Package, Sparkles, XCircle } from "lucide-react";
 import { FollowerTraitList } from "./FollowerTraitList";
+import { nightKindOptions } from "./followerLabels";
 import { ListPagination } from "../../components/ui/ListPagination";
 import { useListPagination } from "../../components/ui/useListPagination";
 import {
@@ -34,6 +35,12 @@ function formatDate(value) {
 
 function missionLocationName(mission) {
   return mission.location?.short_name || mission.destination;
+}
+
+function baseChance(mission) {
+  const nightKind = mission.time_of_day === "night"
+    && nightKindOptions.find((option) => option.value === mission.location?.night_kind);
+  return (nightKind && nightKind.chance) || mission.location?.base_success_percent || 60;
 }
 
 export function FollowerMissionQueue({ onMissionChanged }) {
@@ -95,7 +102,7 @@ export function FollowerMissionQueue({ onMissionChanged }) {
     }
     if (noteResult.error) {
       setLocationNotes({});
-      setNoteError("โหลดโน้ตพื้นที่ไม่สำเร็จ กรุณาตรวจว่าติดตั้ง SQL ช่องโน้ตแอดมินแล้ว");
+      setNoteError("โหลดโน้ตพื้นที่ไม่สำเร็จ กรุณาตรวจว่าติดตั้ง SQL ช่องโน้ตทีมงานแล้ว");
     } else {
       setLocationNotes(Object.fromEntries((noteResult.data || []).map((entry) => [String(entry.location_id), entry.note])));
       setNoteError("");
@@ -239,7 +246,7 @@ export function FollowerMissionQueue({ onMissionChanged }) {
               >
                 <Compass size={17} />
                 <span>
-                  <strong>{mission.follower?.name || "ไปด้วยตัวเอง"}</strong>
+                  <strong>{mission.follower?.name || "ไปด้วยตัวเอง"}{mission.time_of_day === "night" && " · กลางคืน"}</strong>
                   <small>
                     {missionLocationName(mission)} · {mission.character?.character_name}
                   </small>
@@ -283,6 +290,7 @@ export function FollowerMissionQueue({ onMissionChanged }) {
                 <h2>{selected.follower?.name || "ไปด้วยตัวเอง"} → {missionLocationName(selected)}</h2>
                 <p>{selected.objective || "สำรวจและรวบรวมข้อมูลทั่วไป"}</p>
                 <div className="mission-location-meta">
+                  <span>{selected.time_of_day === "night" ? "กลางคืน" : "กลางวัน"}</span>
                   {selected.location?.category && (
                     <span>{selected.location.category}</span>
                   )}
@@ -318,7 +326,10 @@ export function FollowerMissionQueue({ onMissionChanged }) {
                   <div>
                     <span>โอกาสสำเร็จ</span>
                     <strong>{selected.success_chance_percent ?? 60}%</strong>
-                    <small>ฐาน {selected.location?.base_success_percent ?? 60}% · Talent {selected.suitability_percent > 0 ? "+" : ""}{selected.suitability_percent || 0}% ของฐาน</small>
+                    <small>
+                      โอกาสของสถานที่ {baseChance(selected)}%
+                      {selected.suitability_percent ? ` · จากความถนัด ${selected.suitability_percent > 0 ? "+" : ""}${selected.suitability_percent}%` : ""}
+                    </small>
                   </div>
                   {hasRolled ? (
                     <div className="mission-roll-result">
@@ -338,6 +349,13 @@ export function FollowerMissionQueue({ onMissionChanged }) {
                     <span className="mission-roll-hint">งานเดิมยังไม่มีผลสุ่ม · ให้ติดตั้ง SQL อัปเดตระบบสำรวจ</span>
                   )}
                 </div>
+
+                {selected.night_note && (
+                  <aside className="mission-location-note">
+                    <strong>เรื่องที่เกิดตอนกลางคืน</strong>
+                    <p>{selected.night_note}</p>
+                  </aside>
+                )}
 
                 {selected.flaw_key && (
                   <aside className="mission-location-note mission-flaw-alert">
@@ -361,7 +379,7 @@ export function FollowerMissionQueue({ onMissionChanged }) {
                 )}
 
                 {['success', 'critical_success'].includes(selected.resolution_outcome) && selected.drop_roll != null && (() => {
-                  const drop = findDropForRoll(drops, selected.location_id, selected.drop_roll);
+                  const drop = findDropForRoll(drops, selected.location_id, selected.drop_roll, selected.time_of_day);
                   return (
                     <aside className="mission-location-note mission-drop-suggestion">
                       <strong>ตารางดรอปแนะนำ (เลข {selected.drop_roll})</strong>
@@ -377,7 +395,7 @@ export function FollowerMissionQueue({ onMissionChanged }) {
                             if (drop.news && !summary) setSummary(drop.news);
                           }}>ใช้ผลนี้</button>
                         </>
-                      ) : <p>เลขนี้ไม่อยู่ในตารางของสถานที่นี้ = ไม่ได้ของ (ตั้งตารางได้ที่หน้าโลเคชั่น แท็บตารางดรอป)</p>}
+                      ) : <p>เลขนี้ไม่อยู่ในตารางของสถานที่นี้ = ไม่ได้ของ (ตั้งได้ที่เมนูแผนที่ แท็บของที่เจอ)</p>}
                     </aside>
                   );
                 })()}

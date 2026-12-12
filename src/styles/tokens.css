@@ -1,19 +1,17 @@
 /*
- * Lanzhou shared color tokens.
- * This file is identical in palace-ledger-v2 (src/styles/tokens.css)
- * and lanzhou-player (src/tokens.css). Edit both copies together.
- *
- * Brand colors come from the player portal's final palette.
- * Each app keeps its own surface colors (--paper, --line, --shadow).
+ * สีหลักของแอปทีมงาน: แดงทับทิมบนพื้นขาวนวล โครงเดียวกับแอปผู้เล่น (หยก)
+ * สีสถานะ (--status-*) ต้องตรงกับ src/tokens.css ของ lanzhou-player
  */
 :root {
   /* Brand */
-  --ink: #252b28;
-  --muted: #707873;
-  --wine: #99483f;
-  --wine-dark: #79362f;
-  --wine-soft: #eee2df;
-  --gold: #9a865f;
+  --ink: #261d20;
+  --muted: #75696d;
+  --wine: #9b2740;
+  --wine-dark: #7c1c31;
+  --wine-soft: #f3e4e6;
+  --wine-line: #e6cbd0;
+  --gold: #c08a2e;
+  --gold-soft: #fbf3e2;
   --green: #596d64;
   --green-soft: #dce5e0;
   --jade-dark: #3d5149;

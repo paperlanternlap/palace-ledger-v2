@@ -2,33 +2,42 @@ import {
   BookOpen,
   ClipboardList,
   Compass,
-  FileText,
-  Handshake,
   Gift,
+  Handshake,
   Home,
+  MapPin,
   ScrollText,
   ShoppingBasket,
   UserRoundCheck,
   Users,
 } from "lucide-react";
 
-export const STAFF_NAV_ITEMS = [
-  { id: "dashboard", label: "ภาพรวม", title: "ภาพรวมงาน", icon: Home },
-  { id: "characters", label: "ตัวละคร", title: "จัดการตัวละคร", icon: Users },
-  { id: "rp-queue", label: "คิวตรวจผลงาน", title: "คิวตรวจผลงาน", icon: ScrollText },
-  { id: "item-requests", label: "คำร้อง", title: "คำร้องและงานแม่งาน", icon: ClipboardList },
-  { id: "acquisition-requests", label: "คำร้องจัดหา", title: "คำร้องจัดหาไอเท็ม", icon: ShoppingBasket },
-  { id: "exploration-missions", label: "ภารกิจสำรวจ", title: "ภารกิจสำรวจ", icon: Compass },
-  { id: "exploration-map", label: "แผนที่", title: "แผนที่และพื้นที่สำรวจ", icon: Compass },
-  { id: "story", label: "เนื้อเรื่อง", title: "เนื้อเรื่องและบทแนะนำ", icon: BookOpen },
-  { id: "inventory", label: "คลังไอเท็ม", title: "คลังไอเท็ม", icon: Gift },
-  { id: "npc-relationships", label: "ความสัมพันธ์ NPC", title: "ความสัมพันธ์กับ NPC ผู้ขาย", icon: Handshake },
-  { id: "followers", label: "ผู้ติดตาม", title: "จัดการผู้ติดตาม", icon: UserRoundCheck },
-  { label: "ประวัติ", icon: FileText, disabled: true },
+export const STAFF_NAV_GROUPS = [
+  {
+    label: "งานวันนี้",
+    items: [
+      { id: "dashboard", label: "ภาพรวม", title: "ภาพรวมงาน", icon: Home },
+      { id: "rp-queue", label: "ตรวจผลงาน", title: "คิวตรวจผลงาน", icon: ScrollText },
+      { id: "item-requests", label: "คำร้อง", title: "คำร้องใช้ของ", icon: ClipboardList },
+      { id: "acquisition-requests", label: "จัดหาของ", title: "คำร้องจัดหาของ", icon: ShoppingBasket },
+      { id: "exploration-missions", label: "ภารกิจ", title: "ภารกิจสำรวจ", icon: Compass },
+    ],
+  },
+  {
+    label: "จัดการโลก",
+    items: [
+      { id: "characters", label: "ตัวละคร", title: "จัดการตัวละคร", icon: Users },
+      { id: "followers", label: "ผู้ติดตาม", title: "จัดการผู้ติดตาม", icon: UserRoundCheck },
+      { id: "inventory", label: "คลังของ", title: "คลังของ", icon: Gift },
+      { id: "npc-relationships", label: "NPC", title: "ความสัมพันธ์กับ NPC ผู้ขาย", icon: Handshake },
+      { id: "exploration-map", label: "แผนที่", title: "แผนที่และพื้นที่สำรวจ", icon: MapPin },
+      { id: "story", label: "เนื้อเรื่อง", title: "เนื้อเรื่องและบทแนะนำ", icon: BookOpen },
+    ],
+  },
 ];
 
 const PAGE_TITLES = Object.fromEntries(
-  STAFF_NAV_ITEMS.filter((item) => item.id).map((item) => [item.id, item.title]),
+  STAFF_NAV_GROUPS.flatMap((group) => group.items).map((item) => [item.id, item.title]),
 );
 
 export function getStaffPageTitle(pageId) {

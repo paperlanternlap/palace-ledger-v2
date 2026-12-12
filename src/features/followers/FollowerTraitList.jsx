@@ -1,10 +1,4 @@
-const conditionLabels = {
-  dark: "ที่มืด/แคบ",
-  soldiers: "ที่มีทหาร",
-  haunted: "ที่ลือว่ามีผี",
-  danger: "ที่อันตราย",
-  documents: "ที่มีเอกสาร",
-};
+import { locationConditionLabels } from "./followerLabels";
 
 export function FollowerTraitList({ traits = [], locationTags = null }) {
   if (!traits.length) return <p className="follower-trait-empty">ยังไม่ได้กำหนดทักษะ/ข้อเสีย</p>;
@@ -22,7 +16,7 @@ export function FollowerTraitList({ traits = [], locationTags = null }) {
             <b>{trait.kind === "talent" ? "+" : "−"} {trait.label}</b>
             {trait.kind === "talent" && active && <em> ตรงสถานที่ +{trait.bonus_percent}%</em>}
             {trait.kind === "flaw" && (
-              <em> {trait.location_tag ? `เมื่อไป${conditionLabels[trait.location_tag] || trait.location_tag}` : "ทุกที่"}
+              <em> {trait.location_tag ? `เมื่อไป${locationConditionLabels[trait.location_tag] || trait.location_tag}` : "ทุกที่"}
                 {locationTags && (active ? " · เสี่ยงที่นี่" : " · ไม่เข้าเงื่อนไขที่นี่")}</em>
             )}
             <small>{trait.gm_hint}</small>

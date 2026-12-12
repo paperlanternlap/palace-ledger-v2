@@ -5,7 +5,7 @@
   display: grid;
   place-items: center;
   padding: 20px;
-  background: rgb(36 25 21 / 56%);
+  background: rgb(41 16 22 / 56%);
   backdrop-filter: blur(3px);
 }
 
@@ -15,7 +15,7 @@
   padding: 28px;
   border-radius: 16px;
   background: var(--paper);
-  box-shadow: 0 26px 70px rgb(39 25 18 / 24%);
+  box-shadow: 0 26px 70px rgb(30 27 28 / 24%);
 }
 
 .modal-close {
@@ -30,7 +30,7 @@
 
 .modal-card h2 {
   margin: 0;
-  font: 700 23px "Noto Serif Thai", serif;
+  font: 700 23px "Noto Sans Thai", sans-serif;
 }
 
 .modal-description {
@@ -80,7 +80,7 @@
   border: 1px solid;
   border-radius: 10px;
   background: white;
-  box-shadow: 0 14px 34px rgb(42 28 20 / 16%);
+  box-shadow: 0 14px 34px rgb(33 29 30 / 16%);
   font-size: 13px;
 }
 
@@ -95,6 +95,6 @@
 }
 
 .toast.error {
-  color: #8b3636;
-  border-color: #dfb3b3;
+  color: #8c3549;
+  border-color: #e1b1bc;
 }

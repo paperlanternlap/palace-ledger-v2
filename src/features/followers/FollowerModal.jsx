@@ -1,66 +1,84 @@
 import { useEffect, useState } from "react";
-import { Pencil, Plus, Trash2, UserPlus, Users, X } from "lucide-react";
+import { Pencil, UserPlus, Users, X } from "lucide-react";
 import {
   assignFollower,
-  createFollowerWithTalents,
   getCharactersForFollowerAssignment,
-  getExplorationLocations,
-  updateFollowerWithTalents,
+  getFollowerTraitCatalog,
+  saveFollowerProfile,
 } from "./followerService";
+import {
+  followerTypeGroups,
+  slotLabels,
+  sourceLabels,
+  tierOptions,
+  typeLabels,
+} from "./followerLabels";
 
-const followerTypes = [
-  { value: "close_maid", label: "นางกำนัลใกล้ชิด" },
-  { value: "maid", label: "นางกำนัลทั่วไป" },
-  { value: "eunuch", label: "ขันที" },
-  { value: "kitchen", label: "คนจากห้องเครื่อง" },
-  { value: "gardener", label: "คนสวน" },
-  { value: "physician", label: "หมอ / ผู้ช่วยแพทย์" },
-  { value: "guard", label: "ทหาร / องครักษ์" },
-  { value: "merchant", label: "พ่อค้า" },
-  { value: "tailor", label: "ช่างเย็บปัก" },
-  { value: "scribe", label: "เสมียน" },
-  { value: "courier", label: "คนส่งของ" },
-  { value: "ritual_attendant", label: "ผู้ดูแลงานพิธี" },
-  { value: "other", label: "อื่น ๆ" },
-];
+const knownTypes = followerTypeGroups.flatMap((group) => group.types);
 
-const talentOptions = [
-  "สวน",
-  "สมุนไพร",
-  "ข่าว",
-  "อาหาร",
-  "ข่าวห้องเครื่อง",
-  "ข่าววังหลัง",
-  "ข่าวพระสนม",
-  "การเมือง",
-  "ติดตามคน",
-  "การค้า",
-  "เอกสาร",
-  "การแพทย์",
-  "ความลับ",
-];
+function saveErrorText(error) {
+  if (error.code === "23505") return "มีผู้ติดตามชื่อนี้อยู่แล้ว";
+  if (error.code === "PGRST202") return "ยังไม่ได้รัน save-follower-profile.sql ใน Supabase";
+  return error.message || "บันทึกผู้ติดตามไม่สำเร็จ";
+}
 
-export function CreateFollowerModal({ onClose, onCreated }) {
-  const [form, setForm] = useState({
-    name: "",
-    avatarUrl: "",
-    followerType: "maid",
-    description: "",
-    accessAreas: [],
-    cost: 0,
-    weeklyMissionLimit: 2,
-    talents: [
-      { key: "ข่าว", label: "สืบข่าว", modifierPercent: 20 },
-    ],
-  });
+function TraitPicker({ title, hint, kind, catalog, selected, onToggle }) {
+  return (
+    <fieldset className={`trait-picker ${kind}`}>
+      <legend>{title}</legend>
+      <small>{hint}</small>
+      <div>
+        {catalog.filter((trait) => trait.kind === kind).map((trait) => (
+          <button
+            key={trait.key}
+            type="button"
+            aria-pressed={selected.includes(trait.key)}
+            title={trait.gm_hint || undefined}
+            onClick={() => onToggle(trait.key)}
+          >
+            {trait.label}
+          </button>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+// ฟอร์มเดียวใช้ทั้งเพิ่มและแก้ไข ไม่ส่ง follower มา = เพิ่มคนใหม่
+export function FollowerFormModal({ follower, onClose, onSaved }) {
+  const editing = Boolean(follower);
+  const isRetinue = follower?.source === "retinue";
+  const [form, setForm] = useState(() => ({
+    name: follower?.name || "",
+    follower_type: follower?.follower_type || "observant_maid",
+    slot_kind: editing ? follower.slot_kind || "" : "maid",
+    tier: follower?.tier || "R",
+    source: follower?.source || "shop",
+    cost: follower?.cost ?? 20,
+    available_from_week: follower ? follower.available_from_week ?? "" : 1,
+    leave_days_per_week: follower?.leave_days_per_week || 0,
+    description: follower?.description || "",
+    appearance: follower?.appearance || "",
+    personality: follower?.personality || "",
+    daily_duty: follower?.daily_duty || "",
+    backstory: follower?.backstory || "",
+    strength: follower?.strength || "",
+    weakness: follower?.weakness || "",
+    avatar_url: follower?.avatar_url || "",
+    active: follower?.active !== false,
+    clear_access_areas: false,
+  }));
+  const [traits, setTraits] = useState(() => (follower?.traits || []).map((trait) => trait.key));
+  const [catalog, setCatalog] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
-  const [locations, setLocations] = useState([]);
 
   useEffect(() => {
     let active = true;
-    getExplorationLocations().then(({ data }) => {
-      if (active) setLocations(data || []);
+    getFollowerTraitCatalog().then(({ data, error: loadError }) => {
+      if (!active) return;
+      if (loadError) setError("โหลดรายการความถนัดไม่สำเร็จ ปิดแล้วเปิดใหม่อีกครั้ง");
+      else setCatalog(data || []);
     });
     return () => {
       active = false;
@@ -71,76 +89,54 @@ export function CreateFollowerModal({ onClose, onCreated }) {
     setForm((current) => ({ ...current, [key]: value }));
   }
 
-  function updateTalent(index, key, value) {
+  function changeType(type) {
+    const group = followerTypeGroups.find((entry) => entry.types.includes(type));
     setForm((current) => ({
       ...current,
-      talents: current.talents.map((talent, talentIndex) =>
-        talentIndex === index ? { ...talent, [key]: value } : talent,
-      ),
+      follower_type: type,
+      slot_kind: group?.slot || current.slot_kind,
     }));
   }
 
-  function addTalent() {
-    setForm((current) => ({
-      ...current,
-      talents: [
-        ...current.talents,
-        { key: "สวน", label: "ความถนัด", modifierPercent: 10 },
-      ],
-    }));
-  }
-
-  function removeTalent(index) {
-    setForm((current) => ({
-      ...current,
-      talents: current.talents.filter((_, talentIndex) => talentIndex !== index),
-    }));
-  }
-
-  function toggleAccessArea(area) {
-    setForm((current) => ({
-      ...current,
-      accessAreas: current.accessAreas.includes(area)
-        ? current.accessAreas.filter((item) => item !== area)
-        : [...current.accessAreas, area],
-    }));
+  function toggleTrait(key) {
+    setTraits((current) =>
+      current.includes(key) ? current.filter((entry) => entry !== key) : [...current, key],
+    );
   }
 
   async function submit(event) {
     event.preventDefault();
     setSubmitting(true);
     setError("");
-    const { data, error: createError } = await createFollowerWithTalents({
-      ...form,
-      name: form.name.trim(),
-      avatarUrl: form.avatarUrl.trim(),
-      description: form.description.trim(),
-      accessAreas: form.accessAreas,
-      cost: Number(form.cost) || 0,
-      weeklyMissionLimit: Number(form.weeklyMissionLimit) || 0,
-      talents: form.talents
-        .map((talent) => ({
-          key: talent.key.trim(),
-          label: talent.label.trim() || talent.key.trim(),
-          modifierPercent: Number(talent.modifierPercent) || 0,
-        }))
-        .filter((talent, index, talents) =>
-          talent.key &&
-          talents.findIndex((item) => item.key === talent.key) === index
-        ),
-    });
+    const { data, error: saveError } = await saveFollowerProfile(
+      follower?.id,
+      {
+        ...form,
+        cost: form.source === "event" ? 0 : Number(form.cost) || 0,
+        leave_days_per_week: Number(form.leave_days_per_week) || 0,
+        available_from_week: Number(form.available_from_week) || null,
+      },
+      traits,
+    );
     setSubmitting(false);
-
-    if (createError) {
-      setError(
-        createError.code === "23505"
-          ? "มีผู้ติดตามชื่อนี้อยู่ในระบบแล้ว"
-          : createError.message || "เพิ่มผู้ติดตามไม่สำเร็จ",
-      );
+    if (saveError) {
+      setError(saveErrorText(saveError));
       return;
     }
-    onCreated(data.id);
+    onSaved(follower?.id || data);
   }
+
+  const textField = (key, label, rows, placeholder) => (
+    <label>
+      {label}
+      <textarea
+        rows={rows}
+        value={form[key]}
+        placeholder={placeholder}
+        onChange={(event) => update(key, event.target.value)}
+      />
+    </label>
+  );
 
   return (
     <div className="modal-backdrop" role="presentation" onMouseDown={onClose}>
@@ -148,27 +144,22 @@ export function CreateFollowerModal({ onClose, onCreated }) {
         className="follower-modal"
         role="dialog"
         aria-modal="true"
-        aria-labelledby="create-follower-title"
+        aria-labelledby="follower-form-title"
         onMouseDown={(event) => event.stopPropagation()}
       >
-        <button
-          type="button"
-          className="modal-close"
-          aria-label="ปิด"
-          onClick={onClose}
-        >
+        <button type="button" className="modal-close" aria-label="ปิด" onClick={onClose}>
           <X size={20} />
         </button>
         <div className="follower-modal-icon">
-          <UserPlus size={21} />
+          {editing ? <Pencil size={20} /> : <UserPlus size={21} />}
         </div>
-        <h2 id="create-follower-title">เพิ่มผู้ติดตามเข้าทะเบียน</h2>
-        <p>ผู้ติดตามหนึ่งคนมีได้เพียงเจ้าของเดียว และเริ่มต้นโดยยังไม่มีเจ้าของ</p>
+        <h2 id="follower-form-title">{editing ? `แก้ไข ${follower.name}` : "เพิ่มผู้ติดตาม"}</h2>
+        <p>{editing ? "แก้แล้วผู้เล่นเห็นทันทีที่โหลดหน้าใหม่" : "คนใหม่จะยังไม่มีเจ้าของ"}</p>
 
         <form onSubmit={submit}>
           <div className="follower-form-grid">
             <label>
-              ชื่อผู้ติดตาม
+              ชื่อ
               <input
                 required
                 value={form.name}
@@ -177,457 +168,173 @@ export function CreateFollowerModal({ onClose, onCreated }) {
               />
             </label>
             <label>
-              ประเภท
-              <select
-                value={form.followerType}
-                onChange={(event) => update("followerType", event.target.value)}
-              >
-                {followerTypes.map((type) => (
-                  <option key={type.value} value={type.value}>
-                    {type.label}
+              หน้าที่
+              <select value={form.follower_type} onChange={(event) => changeType(event.target.value)}>
+                {!knownTypes.includes(form.follower_type) && (
+                  <option value={form.follower_type}>
+                    {typeLabels[form.follower_type] || form.follower_type}
                   </option>
+                )}
+                {followerTypeGroups.map((group) => (
+                  <optgroup key={group.slot} label={slotLabels[group.slot]}>
+                    {group.types.map((type) => (
+                      <option key={type} value={type}>{typeLabels[type]}</option>
+                    ))}
+                  </optgroup>
                 ))}
               </select>
             </label>
           </div>
 
-          <div className="follower-form-grid">
+          <div className="follower-form-grid four">
             <label>
-              ราคาแต้ม
-              <input
-                type="number"
-                min="0"
-                value={form.cost}
-                onChange={(event) => update("cost", event.target.value)}
-              />
+              นับเป็น
+              <select value={form.slot_kind} onChange={(event) => update("slot_kind", event.target.value)}>
+                {!form.slot_kind && <option value="">ยังไม่ระบุ</option>}
+                {Object.entries(slotLabels).map(([value, label]) => (
+                  <option key={value} value={value}>{label}</option>
+                ))}
+              </select>
             </label>
             <label>
-              รูปภาพ
+              ระดับ
+              <select value={form.tier} onChange={(event) => update("tier", event.target.value)}>
+                {tierOptions.map((tier) => <option key={tier}>{tier}</option>)}
+              </select>
+            </label>
+            <label>
+              ที่มา
+              <select
+                value={form.source}
+                disabled={isRetinue}
+                onChange={(event) => update("source", event.target.value)}
+              >
+                {Object.entries(sourceLabels)
+                  .filter(([value]) => isRetinue || value !== "retinue")
+                  .map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+              </select>
+            </label>
+            <label>
+              ออกนอกวัง
+              <select
+                value={form.leave_days_per_week}
+                onChange={(event) => update("leave_days_per_week", event.target.value)}
+              >
+                <option value={0}>ไม่ได้</option>
+                {[1, 2, 3, 4, 5, 6, 7].map((days) => (
+                  <option key={days} value={days}>{days} วัน/สัปดาห์</option>
+                ))}
+              </select>
+            </label>
+          </div>
+
+          {!isRetinue && (
+            <div className="follower-form-grid">
+              {form.source === "shop" && (
+                <label>
+                  ราคา (RP)
+                  <input
+                    type="number"
+                    min="0"
+                    value={form.cost}
+                    onChange={(event) => update("cost", event.target.value)}
+                  />
+                </label>
+              )}
+              <label>
+                {form.source === "shop" ? "เริ่มขายสัปดาห์ที่" : "เริ่มโผล่สัปดาห์ที่"}
+                <input
+                  type="number"
+                  min="1"
+                  max="60"
+                  value={form.available_from_week}
+                  placeholder="เว้นว่าง = ไม่จำกัด"
+                  onChange={(event) => update("available_from_week", event.target.value)}
+                />
+              </label>
+            </div>
+          )}
+
+          <TraitPicker
+            title="ความถนัด"
+            hint="ตรงกับสถานที่ที่ไปสำรวจ โอกาสสำเร็จจะเพิ่มขึ้น ชี้ค้างเพื่อดูคำอธิบาย"
+            kind="talent"
+            catalog={catalog || []}
+            selected={traits}
+            onToggle={toggleTrait}
+          />
+          <TraitPicker
+            title="ข้อเสีย"
+            hint="มีโอกาสก่อเรื่องตอนสำรวจ"
+            kind="flaw"
+            catalog={catalog || []}
+            selected={traits}
+            onToggle={toggleTrait}
+          />
+
+          <details className="form-fold">
+            <summary>ประวัติที่ผู้เล่นเห็น</summary>
+            {textField("description", "แนะนำสั้น ๆ", 2, "ตำแหน่งและที่ประจำอยู่")}
+            {textField("appearance", "รูปลักษณ์", 2)}
+            {textField("personality", "นิสัย", 2)}
+            {textField("daily_duty", "งานประจำวัน", 2)}
+            {textField("backstory", "ความเป็นมา", 3)}
+            <label>
+              ลิงก์รูป
               <input
                 type="url"
-                value={form.avatarUrl}
+                value={form.avatar_url}
                 placeholder="https://..."
-                onChange={(event) => update("avatarUrl", event.target.value)}
+                onChange={(event) => update("avatar_url", event.target.value)}
               />
             </label>
-          </div>
+          </details>
 
-          <label>
-            คำอธิบาย
-            <textarea
-              rows="2"
-              value={form.description}
-              placeholder="บุคลิก ภูมิหลัง หรือข้อมูลที่ผู้เล่นมองเห็น"
-              onChange={(event) => update("description", event.target.value)}
-            />
-          </label>
+          <details className="form-fold">
+            <summary>โน้ตทีมงาน (ผู้เล่นไม่เห็น)</summary>
+            {textField("strength", "จุดเด่น", 2)}
+            {textField("weakness", "ข้อเสีย", 2)}
+          </details>
 
-          <fieldset className="follower-location-picker">
-            <legend>พื้นที่ที่ส่งไปสำรวจได้</legend>
-            <small>
-              เลือกจากโลเคชั่นจริง ผู้เล่นจะเห็นเฉพาะพื้นที่ที่กำหนดไว้ตรงนี้
-            </small>
-            {locations.length ? (
-              <div>
-                {locations.map((location) => (
-                  <label key={location.id}>
-                    <input
-                      type="checkbox"
-                      checked={form.accessAreas.includes(location.short_name)}
-                      onChange={() => toggleAccessArea(location.short_name)}
-                    />
-                    <span>
-                      <b>เขต {location.zone_number}</b>
-                      {location.short_name}
-                    </span>
-                  </label>
-                ))}
-              </div>
-            ) : (
-              <p>ยังไม่มีโลเคชั่นสำรวจที่เปิดใช้งาน</p>
-            )}
-          </fieldset>
+          {follower?.access_areas?.length > 0 && (
+            <label className="stock-toggle">
+              <input
+                type="checkbox"
+                checked={form.clear_access_areas}
+                onChange={(event) => update("clear_access_areas", event.target.checked)}
+              />
+              <span>
+                <strong>ยกเลิกการจำกัดพื้นที่</strong>
+                <small>ตอนนี้ส่งได้แค่ {follower.access_areas.join(", ")}</small>
+              </span>
+            </label>
+          )}
 
-          <fieldset className="follower-talent-editor">
-            <div className="follower-talent-heading">
-              <div>
-                <strong>Talent สำหรับการสำรวจ</strong>
-                <small>ค่าบวกช่วยเพิ่มโอกาส ค่าลบเป็นจุดอ่อน</small>
-              </div>
-              <button type="button" onClick={addTalent}>
-                <Plus size={14} /> เพิ่ม Talent
-              </button>
-            </div>
-            {form.talents.map((talent, index) => (
-              <div className="follower-talent-row" key={`${index}-${talent.key}`}>
-                <label>
-                  หัวข้อ
-                  <input
-                    list="follower-talent-options"
-                    value={talent.key}
-                    onChange={(event) =>
-                      updateTalent(index, "key", event.target.value)
-                    }
-                  />
-                </label>
-                <label>
-                  ชื่อที่แสดง
-                  <input
-                    value={talent.label}
-                    placeholder="เช่น ชำนาญสวน"
-                    onChange={(event) =>
-                      updateTalent(index, "label", event.target.value)
-                    }
-                  />
-                </label>
-                <label>
-                  ผลต่อโอกาส
-                  <div className="talent-percent-input">
-                    <input
-                      type="number"
-                      min="-100"
-                      max="100"
-                      value={talent.modifierPercent}
-                      onChange={(event) =>
-                        updateTalent(index, "modifierPercent", event.target.value)
-                      }
-                    />
-                    <span>%</span>
-                  </div>
-                </label>
-                <button
-                  type="button"
-                  className="talent-remove"
-                  aria-label="ลบ Talent"
-                  onClick={() => removeTalent(index)}
-                >
-                  <Trash2 size={15} />
-                </button>
-              </div>
-            ))}
-            <datalist id="follower-talent-options">
-              {talentOptions.map((option) => (
-                <option key={option} value={option} />
-              ))}
-            </datalist>
-          </fieldset>
+          {editing && (
+            <label className="stock-toggle">
+              <input
+                type="checkbox"
+                checked={form.active}
+                onChange={(event) => update("active", event.target.checked)}
+              />
+              <span>
+                <strong>เปิดให้ใช้งาน</strong>
+                <small>ปิดเพื่อซ่อนโดยไม่ลบประวัติ</small>
+              </span>
+            </label>
+          )}
 
-          {error && <p className="follower-form-error">{error}</p>}
-
+          {error && <p className="follower-form-error" role="alert">{error}</p>}
           <div className="modal-actions">
-            <button
-              type="button"
-              className="secondary-button"
-              disabled={submitting}
-              onClick={onClose}
-            >
+            <button type="button" className="secondary-button" disabled={submitting} onClick={onClose}>
               ยกเลิก
             </button>
             <button
               type="submit"
               className="primary-button"
-              disabled={submitting || !form.name.trim()}
+              disabled={submitting || !catalog || !form.name.trim()}
             >
-              {submitting ? "กำลังเพิ่ม..." : "เพิ่มเข้าทะเบียน"}
-            </button>
-          </div>
-        </form>
-      </section>
-    </div>
-  );
-}
-
-export function EditFollowerModal({ follower, onClose, onSaved }) {
-  const [form, setForm] = useState({
-    name: follower.name || "",
-    avatarUrl: follower.avatar_url || "",
-    followerType: follower.follower_type || "maid",
-    description: follower.description || "",
-    accessAreas: follower.access_areas || [],
-    cost: follower.cost || 0,
-    weeklyMissionLimit: follower.weekly_mission_limit ?? 2,
-    active: follower.active !== false,
-    talents: (follower.talents || []).map((talent) => ({
-      key: talent.talent_key || "",
-      label: talent.label || talent.talent_key || "",
-      modifierPercent: talent.modifier_percent || 0,
-    })),
-  });
-  const [locations, setLocations] = useState([]);
-  const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    let active = true;
-    getExplorationLocations().then(({ data }) => {
-      if (active) setLocations(data || []);
-    });
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  function update(key, value) {
-    setForm((current) => ({ ...current, [key]: value }));
-  }
-
-  function toggleAccessArea(area) {
-    setForm((current) => ({
-      ...current,
-      accessAreas: current.accessAreas.includes(area)
-        ? current.accessAreas.filter((item) => item !== area)
-        : [...current.accessAreas, area],
-    }));
-  }
-
-  function updateTalent(index, key, value) {
-    setForm((current) => ({
-      ...current,
-      talents: current.talents.map((talent, talentIndex) =>
-        talentIndex === index ? { ...talent, [key]: value } : talent,
-      ),
-    }));
-  }
-
-  function addTalent() {
-    setForm((current) => ({
-      ...current,
-      talents: [
-        ...current.talents,
-        { key: "ข่าว", label: "ความถนัด", modifierPercent: 10 },
-      ],
-    }));
-  }
-
-  function removeTalent(index) {
-    setForm((current) => ({
-      ...current,
-      talents: current.talents.filter((_, talentIndex) => talentIndex !== index),
-    }));
-  }
-
-  async function submit(event) {
-    event.preventDefault();
-    setSubmitting(true);
-    setError("");
-    const cleanTalents = form.talents
-      .map((talent) => ({
-        key: talent.key.trim(),
-        label: talent.label.trim() || talent.key.trim(),
-        modifierPercent: Number(talent.modifierPercent) || 0,
-      }))
-      .filter(
-        (talent, index, talents) =>
-          talent.key &&
-          talents.findIndex((item) => item.key === talent.key) === index,
-      );
-    const { error: updateError } = await updateFollowerWithTalents(
-      follower.id,
-      {
-        ...form,
-        name: form.name.trim(),
-        avatarUrl: form.avatarUrl.trim(),
-        description: form.description.trim(),
-        cost: Number(form.cost) || 0,
-        weeklyMissionLimit: Number(form.weeklyMissionLimit) || 0,
-        talents: cleanTalents,
-      },
-    );
-    setSubmitting(false);
-
-    if (updateError) {
-      setError(
-        updateError.code === "23505"
-          ? "ชื่อหรือ Talent ซ้ำกับข้อมูลที่มีอยู่"
-          : updateError.message?.includes("update_follower_with_talents")
-            ? "กรุณารัน migration ระบบแก้ไขผู้ติดตามก่อน"
-            : updateError.message || "บันทึกผู้ติดตามไม่สำเร็จ",
-      );
-      return;
-    }
-    onSaved(follower.id);
-  }
-
-  return (
-    <div className="modal-backdrop" role="presentation" onMouseDown={onClose}>
-      <section
-        className="follower-modal"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="edit-follower-title"
-        onMouseDown={(event) => event.stopPropagation()}
-      >
-        <button type="button" className="modal-close" onClick={onClose}>
-          <X size={20} />
-        </button>
-        <div className="follower-modal-icon">
-          <Pencil size={20} />
-        </div>
-        <h2 id="edit-follower-title">แก้ไขผู้ติดตาม · {follower.name}</h2>
-        <p>ปรับข้อมูล ความถนัด พื้นที่สำรวจ และโควตาการใช้งาน</p>
-
-        <form onSubmit={submit}>
-          <div className="follower-form-grid">
-            <label>
-              ชื่อผู้ติดตาม
-              <input
-                required
-                value={form.name}
-                onChange={(event) => update("name", event.target.value)}
-              />
-            </label>
-            <label>
-              ประเภท
-              <select
-                value={form.followerType}
-                onChange={(event) => update("followerType", event.target.value)}
-              >
-                {followerTypes.map((type) => (
-                  <option key={type.value} value={type.value}>
-                    {type.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
-
-          <div className="follower-form-grid">
-            <label>
-              ราคาแต้ม
-              <input
-                type="number"
-                min="0"
-                value={form.cost}
-                onChange={(event) => update("cost", event.target.value)}
-              />
-            </label>
-          </div>
-
-          <label>
-            รูปภาพ
-            <input
-              type="url"
-              value={form.avatarUrl}
-              placeholder="https://..."
-              onChange={(event) => update("avatarUrl", event.target.value)}
-            />
-          </label>
-
-          <label>
-            คำอธิบาย
-            <textarea
-              rows="2"
-              value={form.description}
-              onChange={(event) => update("description", event.target.value)}
-            />
-          </label>
-
-          <fieldset className="follower-location-picker">
-            <legend>พื้นที่ที่ส่งไปสำรวจได้</legend>
-            <small>เลือกได้หลายพื้นที่จากโลเคชั่นที่เปิดใช้งาน</small>
-            <div>
-              {locations.map((location) => (
-                <label key={location.id}>
-                  <input
-                    type="checkbox"
-                    checked={form.accessAreas.includes(location.short_name)}
-                    onChange={() => toggleAccessArea(location.short_name)}
-                  />
-                  <span>
-                    <b>เขต {location.zone_number}</b>
-                    {location.short_name}
-                  </span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
-
-          <fieldset className="follower-talent-editor">
-            <div className="follower-talent-heading">
-              <div>
-                <strong>Talent สำหรับสำรวจ</strong>
-                <small>เปอร์เซ็นต์บวกหรือลบเมื่อ tag ตรงกับพื้นที่</small>
-              </div>
-              <button type="button" onClick={addTalent}>
-                <Plus size={13} /> เพิ่ม Talent
-              </button>
-            </div>
-            {form.talents.map((talent, index) => (
-              <div className="follower-talent-row" key={`${index}-${talent.key}`}>
-                <label>
-                  Tag
-                  <input
-                    list="edit-follower-talent-options"
-                    value={talent.key}
-                    onChange={(event) =>
-                      updateTalent(index, "key", event.target.value)
-                    }
-                  />
-                </label>
-                <label>
-                  ชื่อที่แสดง
-                  <input
-                    value={talent.label}
-                    onChange={(event) =>
-                      updateTalent(index, "label", event.target.value)
-                    }
-                  />
-                </label>
-                <label>
-                  ผลต่อโอกาส
-                  <div className="talent-percent-input">
-                    <input
-                      type="number"
-                      min="-100"
-                      max="100"
-                      value={talent.modifierPercent}
-                      onChange={(event) =>
-                        updateTalent(index, "modifierPercent", event.target.value)
-                      }
-                    />
-                    <span>%</span>
-                  </div>
-                </label>
-                <button
-                  type="button"
-                  className="talent-remove"
-                  aria-label="ลบ Talent"
-                  onClick={() => removeTalent(index)}
-                >
-                  <Trash2 size={15} />
-                </button>
-              </div>
-            ))}
-            <datalist id="edit-follower-talent-options">
-              {talentOptions.map((option) => (
-                <option key={option} value={option} />
-              ))}
-            </datalist>
-          </fieldset>
-
-          <label className="stock-toggle">
-            <input
-              type="checkbox"
-              checked={form.active}
-              onChange={(event) => update("active", event.target.checked)}
-            />
-            <span>
-              <strong>เปิดให้ใช้งาน</strong>
-              <small>ปิดเพื่อซ่อนผู้ติดตามโดยไม่ลบประวัติ</small>
-            </span>
-          </label>
-
-          {error && <p className="follower-form-error">{error}</p>}
-          <div className="modal-actions">
-            <button type="button" className="secondary-button" onClick={onClose}>
-              ยกเลิก
-            </button>
-            <button
-              type="submit"
-              className="primary-button"
-              disabled={submitting || !form.name.trim()}
-            >
-              {submitting ? "กำลังบันทึก..." : "บันทึกผู้ติดตาม"}
+              {submitting ? "กำลังบันทึก..." : editing ? "บันทึก" : "เพิ่มผู้ติดตาม"}
             </button>
           </div>
         </form>

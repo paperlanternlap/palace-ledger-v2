@@ -4,8 +4,8 @@
   place-items: center;
   padding: 24px;
   background:
-    radial-gradient(circle at 75% 10%, rgb(123 47 47 / 9%), transparent 28rem),
-    #f3efe7;
+    radial-gradient(circle at 75% 10%, rgb(123 47 65 / 9%), transparent 28rem),
+    #f3eff0;
 }
 
 .login-card,
@@ -15,7 +15,7 @@
   border: 1px solid var(--line);
   border-radius: 16px;
   background: var(--paper);
-  box-shadow: 0 24px 70px rgb(68 38 29 / 12%);
+  box-shadow: 0 24px 70px rgb(70 27 37 / 12%);
 }
 
 .login-brand {
@@ -27,18 +27,18 @@
 
 .login-brand .brand-mark {
   color: var(--red);
-  border-color: #d8c2ad;
+  border-color: #c7bec0;
 }
 
 .login-brand h1 {
   margin: 0;
-  font: 700 21px "Noto Serif Thai", serif;
+  font: 700 21px "Noto Sans Thai", sans-serif;
 }
 
 .login-brand p {
   margin: 2px 0 0;
   color: var(--muted);
-  font-size: 9px;
+  font-size: 12px;
   letter-spacing: 0.15em;
 }
 
@@ -50,19 +50,19 @@
   margin-bottom: 13px;
   border-radius: 12px;
   color: var(--red);
-  background: #f5e8e1;
+  background: #f1ecee;
 }
 
 .auth-icon.denied {
   margin-inline: auto;
-  color: #945050;
-  background: #fae8e6;
+  color: #a53f57;
+  background: #f8e9ec;
 }
 
 .login-card h2,
 .access-card h2 {
   margin: 0;
-  font: 700 23px "Noto Serif Thai", serif;
+  font: 700 23px "Noto Sans Thai", sans-serif;
 }
 
 .auth-description,
@@ -98,8 +98,8 @@
 }
 
 .login-card input:focus {
-  border-color: rgb(123 47 47 / 55%);
-  outline: 3px solid rgb(123 47 47 / 9%);
+  border-color: rgb(123 47 65 / 55%);
+  outline: 3px solid rgb(123 47 65 / 9%);
 }
 
 .login-card form > button,
@@ -131,8 +131,8 @@
 
 .auth-error {
   margin: 0;
-  color: #9b4141;
-  font-size: 11px;
+  color: #a03d54;
+  font-size: 12px;
 }
 
 .auth-loading {

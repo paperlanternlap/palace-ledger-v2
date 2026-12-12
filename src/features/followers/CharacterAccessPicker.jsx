@@ -31,7 +31,7 @@ export function CharacterAccessPicker({ characters, selectedIds, onChange }) {
 
   return (
     <div className="character-access-picker">
-      <div className="access-picker-summary"><strong>เลือกแล้ว {selectedIds.length} คน</strong><span>จากตัวละคร {characters.length} คน · บันทึกพร้อมโลเคชั่น</span></div>
+      <div className="access-picker-summary"><strong>เลือกแล้ว {selectedIds.length} คน</strong><span>จากตัวละคร {characters.length} คน · บันทึกพร้อมสถานที่</span></div>
       <div className="access-picker-tools">
         <input type="search" aria-label="ค้นหาตัวละครที่ให้สิทธิ์" placeholder="ค้นหาชื่อตัวละคร / ชื่อผู้เล่น"
           value={search} onChange={(event) => { setSearch(event.target.value); setPage(1); }} />
