@@ -62,26 +62,27 @@ function CharacterWorkspace({ directory, detail }) {
   );
 }
 
-export function StaffPageContent({ activePage, onNavigate, characterWorkspace }) {
+export function StaffPageContent({ activePage, focus, work, onOpenWork, characterWorkspace }) {
+  const queue = { focus, onWorkChanged: work.refresh };
   let content;
   switch (activePage) {
     case "dashboard":
-      content = <StaffOverview onNavigate={onNavigate} />;
+      content = <StaffOverview work={work} onOpen={onOpenWork} />;
       break;
     case "characters":
       content = <CharacterWorkspace {...characterWorkspace} />;
       break;
     case "rp-queue":
-      content = <RpQueue />;
+      content = <RpQueue {...queue} />;
       break;
     case "item-requests":
-      content = <ItemRequestQueue />;
+      content = <ItemRequestQueue {...queue} />;
       break;
     case "acquisition-requests":
-      content = <AcquisitionRequestQueue />;
+      content = <AcquisitionRequestQueue {...queue} />;
       break;
     case "exploration-missions":
-      content = <FollowerMissionQueue />;
+      content = <FollowerMissionQueue {...queue} />;
       break;
     case "exploration-map":
       content = <FollowerLocationManager />;

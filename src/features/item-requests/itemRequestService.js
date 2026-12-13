@@ -1,7 +1,9 @@
 import { supabase } from "../../supabase";
+import { loadOpenAndRecent } from "../../utils/loadOpenAndRecent";
+import { OPEN_ITEM_REQUEST_STATUSES } from "./itemRequestFlow";
 
 export function getItemUseRequests() {
-  return supabase
+  return loadOpenAndRecent(() => supabase
     .from("item_use_requests")
     .select(`
       id, status, quantity, request_type, actor_name, use_channel,
@@ -39,9 +41,7 @@ export function getItemUseRequests() {
         sort_order,
         completed_at
       )
-    `)
-    .order("submitted_at", { ascending: false })
-    .limit(100);
+    `), OPEN_ITEM_REQUEST_STATUSES, 100);
 }
 
 export async function getItemRequestFormOptions() {

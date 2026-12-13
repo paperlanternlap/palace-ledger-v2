@@ -259,7 +259,7 @@ function RequestDetail({ request, onChanged }) {
   );
 }
 
-export function AcquisitionRequestQueue() {
+export function AcquisitionRequestQueue({ focus, onWorkChanged }) {
   const [requests, setRequests] = useState([]);
   const [selected, setSelected] = useState(null);
   const [filter, setFilter] = useState("active");
@@ -285,13 +285,13 @@ export function AcquisitionRequestQueue() {
   }
 
   useEffect(() => {
-    const timer = window.setTimeout(loadRequests, 0);
+    const timer = window.setTimeout(() => loadRequests(focus?.id), 0);
     return () => window.clearTimeout(timer);
-  }, []);
+  }, [focus?.id]);
 
   const filtered = useMemo(() => {
     const keyword = search.trim().toLocaleLowerCase("th");
-    return requests.filter((request) => {
+    const matches = requests.filter((request) => {
       const matchesFilter = filter === "all"
         || (filter === "active" && activeStatuses.includes(request.status))
         || request.status === filter;
@@ -299,8 +299,11 @@ export function AcquisitionRequestQueue() {
         .filter(Boolean).join(" ").toLocaleLowerCase("th");
       return matchesFilter && (!keyword || text.includes(keyword));
     });
+    // งานค้างเรียงจากเก่าสุด
+    return activeStatuses.includes(filter) || filter === "active"
+      ? matches.sort((a, b) => new Date(a.submitted_at) - new Date(b.submitted_at)) : matches;
   }, [filter, requests, search]);
-  const pages = useListPagination(filtered, 6, `${filter}|${search}`);
+  const pages = useListPagination(filtered, 6, `${filter}|${search}`, focus?.id);
 
   return (
     <section className="item-request-workspace">
@@ -365,7 +368,7 @@ export function AcquisitionRequestQueue() {
           </>
         )}
       </aside>
-      <RequestDetail key={selected?.id || "empty"} request={selected} onChanged={loadRequests} />
+      <RequestDetail key={selected?.id || "empty"} request={selected} onChanged={(requestId) => { onWorkChanged(); loadRequests(requestId); }} />
     </section>
   );
 }

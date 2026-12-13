@@ -33,7 +33,7 @@ export function Sidebar({
                 <Icon size={18} strokeWidth={1.8} />
                 <span>{label}</span>
                 {workCounts[id] > 0 && (
-                  <small aria-label={`งานค้าง ${workCounts[id]} รายการ`}>{workCounts[id]}</small>
+                  <small aria-label={`รอทีมงาน ${workCounts[id]} งาน`}>{workCounts[id]}</small>
                 )}
               </button>
             ))}

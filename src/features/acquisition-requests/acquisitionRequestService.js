@@ -1,7 +1,9 @@
 import { supabase } from "../../supabase";
+import { loadOpenAndRecent } from "../../utils/loadOpenAndRecent";
+import { ACTIVE_ACQUISITION_STATUSES } from "./acquisitionRequestConfig";
 
 export function getAcquisitionRequests() {
-  return supabase
+  return loadOpenAndRecent(() => supabase
     .from("item_acquisition_requests")
     .select(`
       id, status, quantity, request_route, player_note, staff_note,
@@ -14,9 +16,7 @@ export function getAcquisitionRequests() {
         acquisition_risk_level, failure_consequence, critical_failure_consequence),
       channel:acquisition_channels (id, npc_name, npc_role, risk_summary, risk_level)
     `)
-    .eq("auto_delivery", false)
-    .order("submitted_at", { ascending: false })
-    .limit(200);
+    .eq("auto_delivery", false), ACTIVE_ACQUISITION_STATUSES, 100);
 }
 
 export function reviewAcquisitionRequest(requestId, status, staffNote) {

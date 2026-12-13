@@ -346,10 +346,10 @@ function ReviewPanel({ submission, onReviewed, guidelines, submissions }) {
   );
 }
 
-export function RpQueue() {
+export function RpQueue({ focus, onWorkChanged }) {
   const [submissions, setSubmissions] = useState([]);
   const [selected, setSelected] = useState(null);
-  const [filter, setFilter] = useState("pending");
+  const [filter, setFilter] = useState(focus?.filter || "pending");
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [setupRequired, setSetupRequired] = useState(false);
@@ -380,9 +380,9 @@ export function RpQueue() {
   }
 
   useEffect(() => {
-    const timer = window.setTimeout(loadQueue, 0);
+    const timer = window.setTimeout(() => loadQueue(focus?.id), 0);
     return () => window.clearTimeout(timer);
-  }, []);
+  }, [focus?.id]);
 
   useEffect(() => {
     let active = true;
@@ -402,7 +402,7 @@ export function RpQueue() {
 
   const filteredSubmissions = useMemo(() => {
     const keyword = search.trim().toLocaleLowerCase("th");
-    return submissions.filter((submission) => {
+    const matches = submissions.filter((submission) => {
       const matchesFilter =
         filter === "all" || submission.status === filter;
       const text = [
@@ -415,12 +415,16 @@ export function RpQueue() {
         .toLocaleLowerCase("th");
       return matchesFilter && (!keyword || text.includes(keyword));
     });
+    // งานค้างเรียงจากเก่าสุด
+    return ["pending", "revision"].includes(filter)
+      ? matches.sort((a, b) => new Date(a.submitted_at) - new Date(b.submitted_at)) : matches;
   }, [filter, search, submissions]);
 
   const submissionPages = useListPagination(
     filteredSubmissions,
     6,
     `${filter}|${search}`,
+    focus?.id,
   );
 
   if (setupRequired) {
@@ -503,7 +507,7 @@ export function RpQueue() {
           submission={selected}
           guidelines={guidelines}
           submissions={submissions}
-          onReviewed={() => loadQueue(null, false)}
+          onReviewed={() => { onWorkChanged(); loadQueue(null, false); }}
         />
       </section>
 
@@ -513,6 +517,7 @@ export function RpQueue() {
           onCreated={async (submissionId) => {
             setShowCreateModal(false);
             setFilter("pending");
+            onWorkChanged();
             await loadQueue(submissionId);
           }}
         />

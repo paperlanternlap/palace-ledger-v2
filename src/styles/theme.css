@@ -45,16 +45,11 @@
 
 .directory-panel,
 .detail-card,
-.overview-queue-card { box-shadow: 0 1px 2px rgb(80 25 40 / 5%), 0 8px 22px -12px rgb(80 25 40 / 16%); }
-
 .overview-welcome { padding: 20px 24px; border-color: var(--wine-line); color: var(--ink); background: linear-gradient(110deg, #f6e6e9, #fbf3e6); box-shadow: none; }
 .overview-welcome h2 { margin: 0; color: var(--wine-dark); font-size: 22px; }
 .overview-welcome p { color: #6b5c61; }
 .overview-welcome button,
 .overview-welcome button:hover:not(:disabled) { border-color: var(--wine-line); color: var(--wine); background: #fff; font-size: 13px; }
-.overview-queue-card:hover { border-color: var(--wine-line); background: #fff; transform: none; }
-.overview-queue-copy strong { font-size: 15px; }
-
 /* ปุ่มอันตราย: ขอบแดง ไม่ทาสี */
 .danger-button { border: 1px solid #d9a3ad; color: var(--wine); background: #fff; }
 .danger-button:not(:disabled):hover { background: #fbf1f3; }

@@ -21,10 +21,10 @@ const filters = [
 const statusLabels = { exploring: "รอตอบ", completed: "ตอบแล้ว", cancelled: "ยกเลิก" };
 const emptyStory = { week: 1, beats: [], rooms: [] };
 
-export function FollowerMissionQueue() {
+export function FollowerMissionQueue({ focus, onWorkChanged }) {
   const [missions, setMissions] = useState([]);
   const [filter, setFilter] = useState("exploring");
-  const [selectedId, setSelectedId] = useState(null);
+  const [selectedId, setSelectedId] = useState(focus?.id ?? null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
@@ -78,12 +78,13 @@ export function FollowerMissionQueue() {
     return filter === "exploring"
       ? matches.sort((a, b) => new Date(a.started_at) - new Date(b.started_at)) : matches;
   }, [missions, filter]);
-  const pages = useListPagination(visible, 8, filter);
+  const pages = useListPagination(visible, 8, filter, focus?.id);
   const selected = pages.pageItems.find((mission) => mission.id === selectedId) || pages.pageItems[0] || null;
   const waiting = missions.filter((mission) => mission.status === "exploring").length;
 
   async function handleResolved() {
     setSelectedId(null);
+    onWorkChanged();
     const loaded = await loadMissions();
     setMessage(loaded ? "บันทึกแล้ว" : "บันทึกแล้ว แต่โหลดรายการใหม่ไม่สำเร็จ เปิดหน้านี้ใหม่ก่อนทำต่อ");
   }

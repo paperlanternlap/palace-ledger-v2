@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { ClipboardList, EyeOff, PackageCheck, Plus, RefreshCw, Search } from "lucide-react";
 import { ListPagination } from "../../components/ui/ListPagination";
 import { useListPagination } from "../../components/ui/useListPagination";
+import { waitingText } from "../overview/workEntries";
 import { CreateItemRequestModal } from "./CreateItemRequestModal";
 import { RequestDetail } from "./RequestDetail";
 import { compareRequests, getRequestFlow } from "./itemRequestFlow";
@@ -18,12 +19,6 @@ const emptyText = {
   player: ["ไม่มีคำร้องที่รอผู้เล่น", "คำร้องที่ส่งให้ทอยหรือตอบจะขึ้นที่นี่"],
   closed: ["ยังไม่มีคำร้องที่ปิดแล้ว", ""],
 };
-
-function waitingSince(value) {
-  const hours = Math.floor((Date.now() - new Date(value).getTime()) / 3600000);
-  if (hours < 1) return "เพิ่งส่ง";
-  return hours < 24 ? `${hours} ชม.` : `${Math.floor(hours / 24)} วัน`;
-}
 
 function matchesKeyword(request, keyword) {
   return [
@@ -53,16 +48,16 @@ function RequestRow({ request, flow, selected, onSelect }) {
       </span>
       <span className="request-row-meta">
         <span className={`item-request-status turn-${flow.turn}`}>{flow.label}</span>
-        {flow.turn !== "closed" && <small>{waitingSince(request.submitted_at)}</small>}
+        {flow.turn !== "closed" && <small>{waitingText(request.submitted_at)}</small>}
       </span>
     </button>
   );
 }
 
-export function ItemRequestQueue() {
+export function ItemRequestQueue({ focus, onWorkChanged }) {
   const [requests, setRequests] = useState([]);
-  const [selectedId, setSelectedId] = useState(null);
-  const [filter, setFilter] = useState("staff");
+  const [selectedId, setSelectedId] = useState(focus?.id ?? null);
+  const [filter, setFilter] = useState(focus?.filter || "staff");
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
@@ -84,7 +79,7 @@ export function ItemRequestQueue() {
   }, [loadRequests]);
 
   const entries = useMemo(
-    () => requests.map((request) => ({ request, flow: getRequestFlow(request) })),
+    () => requests.map((request) => ({ id: request.id, request, flow: getRequestFlow(request) })),
     [requests],
   );
   const visible = useMemo(() => {
@@ -93,7 +88,7 @@ export function ItemRequestQueue() {
     // งานค้างเรียงจากเก่าสุด ส่วนที่ปิดแล้วเรียงจากใหม่สุดตามที่โหลดมา
     return filter === "closed" ? matches : matches.sort((a, b) => compareRequests(a.request, b.request));
   }, [entries, filter, search]);
-  const pages = useListPagination(visible, PAGE_SIZE, `${filter}|${search}`);
+  const pages = useListPagination(visible, PAGE_SIZE, `${filter}|${search}`, focus?.id);
   const selected = requests.find((request) => request.id === selectedId) || null;
   const countOf = (turn) => entries.filter(({ flow }) => flow.turn === turn).length;
 
@@ -103,6 +98,7 @@ export function ItemRequestQueue() {
   }
 
   async function handleChanged(requestId, text) {
+    onWorkChanged();
     const data = await loadRequests();
     if (!data) {
       setMessage("บันทึกแล้ว แต่โหลดรายการใหม่ไม่สำเร็จ กดโหลดใหม่ก่อนทำต่อ");
@@ -166,6 +162,7 @@ export function ItemRequestQueue() {
           onCreated={async (requestId) => {
             setShowCreate(false);
             setFilter("staff");
+            onWorkChanged();
             await loadRequests();
             select(requestId);
           }}

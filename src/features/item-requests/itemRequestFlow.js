@@ -2,6 +2,7 @@
  * คำร้องหนึ่งใบเดินทีละขั้น: ตรวจ → ทอย → แจ้งเป้าหมาย → สรุปผล
  * คำนวณจากข้อมูลที่ระบบบันทึกอยู่แล้ว ทีมงานไม่ต้องเปลี่ยนสถานะเอง
  */
+export const OPEN_ITEM_REQUEST_STATUSES = ["submitted", "revision", "approved", "action_pending", "awaiting_player"];
 const CLOSED_LABELS = { completed: "เสร็จสิ้น", rejected: "ไม่อนุมัติ", cancelled: "ยกเลิก" };
 const STEP_LABELS = { review: "ตรวจคำร้อง", roll: "ทอย", notice: "แจ้งเป้าหมาย", finish: "สรุปผล" };
 

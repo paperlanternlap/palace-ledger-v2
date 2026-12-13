@@ -1,7 +1,8 @@
 import { supabase } from "../../supabase";
+import { loadOpenAndRecent } from "../../utils/loadOpenAndRecent";
 
 export async function getRpSubmissions() {
-  return supabase
+  return loadOpenAndRecent(() => supabase
     .from("rp_submissions")
     .select(
       `
@@ -13,9 +14,7 @@ export async function getRpSubmissions() {
           avatar_url
         )
       `,
-    )
-    .order("submitted_at", { ascending: false })
-    .limit(100);
+    ), ["pending", "revision"], 100);
 }
 
 export function getRpRewardGuidelines() {

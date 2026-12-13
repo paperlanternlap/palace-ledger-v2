@@ -21,7 +21,8 @@ import {
   filterCharacters,
   formatNumber,
 } from "./features/characters/utils";
-import { getStaffWorkCounts } from "./features/overview/overviewService";
+import { useStaffWork } from "./features/overview/useStaffWork";
+import { countStaffWork } from "./features/overview/workEntries";
 import { signOut } from "./features/auth/authService";
 import { getStaffPageTitle } from "./config/staffNavigation";
 import {
@@ -51,28 +52,21 @@ function StaffApp({ staff, user }) {
   const [submitting, setSubmitting] = useState(false);
   const [notice, setNotice] = useState(null);
   const [loggingOut, setLoggingOut] = useState(false);
-  const [workCounts, setWorkCounts] = useState({});
+  const [focus, setFocus] = useState(null);
+  const work = useStaffWork(activePage);
+  const workCounts = useMemo(() => countStaffWork(work.entries), [work.entries]);
+
+  // focus: งานที่กดมาจากหน้าภาพรวม กดเมนูเองให้เปิดคิวตามปกติ
+  function openPage(page, entry = null) {
+    setFocus(entry);
+    setActivePage(page);
+  }
 
   useEffect(() => {
     if (!notice) return undefined;
     const timer = window.setTimeout(() => setNotice(null), 4000);
     return () => window.clearTimeout(timer);
   }, [notice]);
-
-  // เลขงานค้างข้างเมนู: โหลดใหม่เมื่อเปลี่ยนหน้า และทุก 2 นาที
-  useEffect(() => {
-    let active = true;
-    const refresh = async () => {
-      const result = await getStaffWorkCounts();
-      if (active) setWorkCounts(result.counts);
-    };
-    refresh();
-    const timer = window.setInterval(refresh, 120000);
-    return () => {
-      active = false;
-      window.clearInterval(timer);
-    };
-  }, [activePage]);
 
   const loadCharacters = useCallback(async (preferredId) => {
     setLoading(true);
@@ -174,7 +168,7 @@ function StaffApp({ staff, user }) {
     <div className="app-shell h-screen min-h-0 overflow-hidden">
       <Sidebar
         activePage={activePage}
-        onNavigate={setActivePage}
+        onNavigate={(page) => openPage(page)}
         staffName={staff.display_name?.trim() || user.email || "ทีมงาน"}
         loggingOut={loggingOut}
         workCounts={workCounts}
@@ -204,7 +198,9 @@ function StaffApp({ staff, user }) {
 
         <StaffPageContent
           activePage={activePage}
-          onNavigate={setActivePage}
+          focus={focus}
+          work={work}
+          onOpenWork={(entry) => openPage(entry.page, entry)}
           characterWorkspace={{
             directory: {
               characters: filteredCharacters,
