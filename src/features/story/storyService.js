@@ -40,6 +40,21 @@ export async function getStoryWorkspace() {
   };
 }
 
+/** เนื้อเรื่องเท่าที่หน้าภารกิจใช้: สัปดาห์ปัจจุบัน รายการของทุกสถานที่ และห้องปล่อยข่าว */
+export async function getMissionStory() {
+  const [state, beats, rooms] = await Promise.all([
+    supabase.from("story_state").select("current_week").maybeSingle(),
+    supabase.from("location_story_beats").select(BEAT_COLUMNS).order("sort_order").order("id"),
+    supabase.from("news_level_rooms").select("level,label,rooms").order("sort_order"),
+  ]);
+  return {
+    error: state.error || beats.error || rooms.error,
+    week: state.data?.current_week ?? 1,
+    beats: beats.data || [],
+    rooms: rooms.data || [],
+  };
+}
+
 export function saveStoryState(values) {
   return supabase.from("story_state")
     .update({ ...values, updated_at: new Date().toISOString() })

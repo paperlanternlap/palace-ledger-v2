@@ -79,3 +79,7 @@ export const timeOfDayOptions = [
 ];
 
 export const tierOptions = ["R", "SR", "SSR", "Meta"];
+
+export function missionLocationName(mission) {
+  return mission.location?.short_name || mission.destination;
+}

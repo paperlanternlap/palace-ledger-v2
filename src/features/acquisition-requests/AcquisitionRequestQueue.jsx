@@ -183,18 +183,18 @@ function RequestDetail({ request, onChanged }) {
       {request.staff_hidden_roll && (
         <div className="closed-request-note">
           <span>ผลลับสำหรับทีมงานเท่านั้น</span>
-          <p>d100 = {request.staff_hidden_roll} · ใช้ประกอบระดับความเสี่ยงและบันทึกผลที่เกิดขึ้นในโน้ตของทีมงาน</p>
+          <p>d100 = {request.staff_hidden_roll} · ใช้ตัดสินตามระดับความเสี่ยง อย่าเขียนลงในข้อความถึงผู้เล่น</p>
         </div>
       )}
 
       {!terminal && (
         <div className="item-request-review">
           <label>
-            โน้ตของทีมงาน
+            ข้อความถึงผู้เล่น (ผู้เล่นเห็นข้อความนี้)
             <textarea
               rows="3"
               value={note}
-              placeholder="ผลตรวจ รายละเอียดการจัดซื้อ หรือผลกระทบ..."
+              placeholder="บอกผลที่ผู้เล่นควรรู้ อย่าใส่ผลลับ"
               onChange={(event) => setNote(event.target.value)}
             />
           </label>

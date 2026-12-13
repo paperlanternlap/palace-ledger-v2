@@ -28,6 +28,7 @@ export function getItemUseRequests() {
         name,
         requires_roll,
         severity,
+        food_poison,
         target_outcomes
       ),
       tasks:item_request_tasks (
