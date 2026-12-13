@@ -26,6 +26,13 @@ test('a targeted plan moves through every step', () => {
   assert.equal(where(make({ ...won, status: 'completed' })), 'finish/closed');
 });
 
+test('a corrected request comes back to staff and says so', () => {
+  assert.equal(getRequestFlow(make({ status: 'submitted' })).label, 'รอตรวจ');
+  const flow = getRequestFlow(make({ status: 'submitted', staff_note: 'ขอลิงก์โรล' }));
+  assert.equal(flow.turn, 'staff');
+  assert.equal(flow.label, 'แก้แล้ว รอตรวจ');
+});
+
 test('a failed roll never reaches the target', () => {
   const flow = getRequestFlow(make(lost));
   assert.equal(flow.step, 'finish');

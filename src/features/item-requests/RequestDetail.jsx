@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, CheckCircle2, Circle, ClipboardList, Clock, ExternalLink, EyeOff, RotateCcw, Send, X } from "lucide-react";
 import { getItemGmNote } from "../inventory/inventoryService";
-import { getRequestFlow, groupTasks, hasOtherTarget, taskText, usageNote } from "./itemRequestFlow";
+import { getRequestFlow, groupTasks, hasOtherTarget, isResubmitted, taskText, usageNote } from "./itemRequestFlow";
 import {
   reviewItemUseRequest,
   sendItemTargetNotice,
@@ -81,6 +81,7 @@ function ReviewStep({ request, note, setNote, onChanged }) {
   // ข้อตรวจทั่วไประบบเช็กหรือเห็นอยู่ในรายละเอียดแล้ว แสดงเฉพาะข้อของไอเท็มชิ้นนี้
   const checks = groupTasks(request).checks.filter((task) => task.task_type !== "validation");
   const revising = request.status === "revision";
+  const resubmitted = isResubmitted(request);
 
   function decide(status, message) {
     if (status !== "action_pending" && !note.trim()) {
@@ -91,8 +92,8 @@ function ReviewStep({ request, note, setNote, onChanged }) {
   }
 
   return (
-    <StepCard error={error} title={revising ? "ส่งกลับให้ผู้เล่นแก้แล้ว" : "อนุมัติคำร้องนี้ไหม"}
-      hint={revising ? "เมื่อผู้เล่นแจ้งข้อมูลที่แก้มาแล้ว กดอนุมัติได้ที่นี่" : ""}>
+    <StepCard error={error} title={revising ? "ส่งกลับให้ผู้เล่นแก้แล้ว" : resubmitted ? "ผู้เล่นแก้แล้ว อนุมัติไหม" : "อนุมัติคำร้องนี้ไหม"}
+      hint={revising ? "ผู้เล่นกดแก้ไขแล้วส่งใหม่ได้จากหน้าของตัวเอง คำร้องจะกลับมาที่แท็บทีมงานต้องทำ" : resubmitted ? `ครั้งก่อนขอให้แก้: ${request.staff_note}` : ""}>
       {checks.length > 0 && (
         <ul className="request-checks">
           {checks.map((task) => <li key={task.id}>{taskText(task.label)}</li>)}
@@ -334,7 +335,7 @@ function GmNote({ itemId }) {
 }
 
 export function RequestDetail({ request, message, onChanged }) {
-  const [note, setNote] = useState(request?.staff_note || "");
+  const [note, setNote] = useState(request && !isResubmitted(request) ? request.staff_note || "" : "");
   const [skipNotice, setSkipNotice] = useState(false);
   const panel = useRef(null);
 

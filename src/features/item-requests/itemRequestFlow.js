@@ -13,6 +13,11 @@ export function hasOtherTarget(request) {
     && request.target.id !== request.requester?.id;
 }
 
+/** ผู้เล่นแก้แล้วส่งกลับมา: ใบที่รอตรวจแต่มีข้อความจากทีมงานค้างอยู่แล้ว */
+export function isResubmitted(request) {
+  return request.status === "submitted" && Boolean(request.staff_note);
+}
+
 /** skipNotice: ทีมงานเลือกสรุปผลโดยไม่แจ้ง หรือไม่รอเป้าหมาย */
 export function getRequestFlow(request, { skipNotice = false, now = Date.now() } = {}) {
   const severity = request.item?.severity ?? 0;
@@ -40,7 +45,7 @@ export function getRequestFlow(request, { skipNotice = false, now = Date.now() }
   });
 
   if (CLOSED_LABELS[request.status]) return at("finish", "closed", CLOSED_LABELS[request.status]);
-  if (request.status === "submitted") return at("review", "staff", "รอตรวจ");
+  if (request.status === "submitted") return at("review", "staff", isResubmitted(request) ? "แก้แล้ว รอตรวจ" : "รอตรวจ");
   if (request.status === "revision") return at("review", "player", "รอผู้เล่นแก้");
   if (needsRoll && !rolled) {
     return request.use_roll_percent != null
