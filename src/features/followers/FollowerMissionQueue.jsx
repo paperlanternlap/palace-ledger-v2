@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { CheckCircle2, Compass } from "lucide-react";
+import { SplitWorkspace } from "../../components/layout/SplitWorkspace";
+import { scrollDetailTop, useDetailView } from "../../components/layout/useDetailView";
 import { ListPagination } from "../../components/ui/ListPagination";
 import { useListPagination } from "../../components/ui/useListPagination";
 import { getMissionStory } from "../story/storyService";
@@ -22,6 +24,7 @@ const statusLabels = { exploring: "รอตอบ", completed: "ตอบแล
 const emptyStory = { week: 1, beats: [], rooms: [] };
 
 export function FollowerMissionQueue({ focus, onWorkChanged }) {
+  const view = useDetailView(focus);
   const [missions, setMissions] = useState([]);
   const [filter, setFilter] = useState("exploring");
   const [selectedId, setSelectedId] = useState(focus?.id ?? null);
@@ -85,12 +88,13 @@ export function FollowerMissionQueue({ focus, onWorkChanged }) {
   async function handleResolved() {
     setSelectedId(null);
     onWorkChanged();
+    scrollDetailTop();
     const loaded = await loadMissions();
     setMessage(loaded ? "บันทึกแล้ว" : "บันทึกแล้ว แต่โหลดรายการใหม่ไม่สำเร็จ เปิดหน้านี้ใหม่ก่อนทำต่อ");
   }
 
   return (
-    <div className="mission-workspace">
+    <SplitWorkspace className="mission-workspace" view={view}>
       <aside className="mission-directory">
         <div className="request-turn-filter" role="group" aria-label="แสดงภารกิจ">
           {filters.map((entry) => (
@@ -111,7 +115,7 @@ export function FollowerMissionQueue({ focus, onWorkChanged }) {
           )}
           {pages.pageItems.map((mission) => (
             <button type="button" key={mission.id} className={selected?.id === mission.id ? "selected" : ""}
-              onClick={() => { setSelectedId(mission.id); setMessage(""); }}>
+              onClick={() => { setSelectedId(mission.id); setMessage(""); view.show(); }}>
               <Compass size={17} />
               <span>
                 <strong>{mission.character?.character_name} ไป{missionLocationName(mission)}</strong>
@@ -129,6 +133,6 @@ export function FollowerMissionQueue({ focus, onWorkChanged }) {
       <MissionDetail mission={selected} message={message} missions={missions} story={story} drops={drops}
         items={items} itemError={itemError} traitMap={traitMap}
         locationNote={selected && locationNotes[selected.location_id]} onResolved={handleResolved} />
-    </div>
+    </SplitWorkspace>
   );
 }

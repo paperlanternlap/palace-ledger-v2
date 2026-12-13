@@ -15,6 +15,7 @@ import './styles/overlays.css'
 import './styles/responsive.css'
 import './styles/theme.css'
 import './styles/workflow.css'
+import './styles/split.css'
 import App from './App.jsx'
 
 window.addEventListener('vite:preloadError', (event) => {

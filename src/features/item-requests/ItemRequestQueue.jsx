@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ClipboardList, EyeOff, PackageCheck, Plus, RefreshCw, Search } from "lucide-react";
+import { SplitWorkspace } from "../../components/layout/SplitWorkspace";
+import { scrollDetailTop, useDetailView } from "../../components/layout/useDetailView";
 import { ListPagination } from "../../components/ui/ListPagination";
 import { useListPagination } from "../../components/ui/useListPagination";
 import { waitingText } from "../overview/workEntries";
@@ -55,6 +57,7 @@ function RequestRow({ request, flow, selected, onSelect }) {
 }
 
 export function ItemRequestQueue({ focus, onWorkChanged }) {
+  const view = useDetailView(focus);
   const [requests, setRequests] = useState([]);
   const [selectedId, setSelectedId] = useState(focus?.id ?? null);
   const [filter, setFilter] = useState(focus?.filter || "staff");
@@ -95,6 +98,7 @@ export function ItemRequestQueue({ focus, onWorkChanged }) {
   function select(requestId) {
     setSelectedId(requestId);
     setMessage("");
+    view.show();
   }
 
   async function handleChanged(requestId, text) {
@@ -108,18 +112,20 @@ export function ItemRequestQueue({ focus, onWorkChanged }) {
     const updated = data.find((request) => request.id === requestId);
     if (updated && getRequestFlow(updated).turn !== "closed") {
       setMessage(text);
+      scrollDetailTop();
       return;
     }
     const next = data.filter((request) => getRequestFlow(request).turn === "staff").sort(compareRequests)[0];
     setFilter("staff");
     setSearch("");
     setSelectedId(next?.id ?? null);
+    scrollDetailTop();
     setMessage(`${text} ${next ? "นี่คือคำร้องถัดไป" : "ไม่มีงานค้างแล้ว"}`);
   }
 
   return (
     <>
-      <section className="item-request-workspace">
+      <SplitWorkspace className="item-request-workspace" view={view}>
         <aside className="item-request-directory">
           <div className="item-request-tools">
             <div className="request-directory-heading">
@@ -155,7 +161,7 @@ export function ItemRequestQueue({ focus, onWorkChanged }) {
           <ListPagination currentPage={pages.currentPage} totalPages={pages.totalPages} onPageChange={pages.setPage} label="หน้ารายการคำร้อง" />
         </aside>
         <RequestDetail key={selected?.id || "empty"} request={selected} message={message} onChanged={handleChanged} />
-      </section>
+      </SplitWorkspace>
       {showCreate && (
         <CreateItemRequestModal
           onClose={() => setShowCreate(false)}

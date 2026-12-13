@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Plus, Save, Search, Trash2 } from "lucide-react";
+import { SplitWorkspace } from "../../components/layout/SplitWorkspace";
+import { useDetailView } from "../../components/layout/useDetailView";
 import setupSQL from "../../../supabase/migrations/20261209000000_story_beats.sql?raw";
 import {
   BEAT_KINDS,
@@ -59,6 +61,7 @@ function weekRange(beat) {
 const outcomeLabel = Object.fromEntries(OUTCOMES.map((entry) => [entry.id, entry.label]));
 
 export function StoryBeatManager() {
+  const view = useDetailView();
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
   const [missingSchema, setMissingSchema] = useState(false);
@@ -215,7 +218,7 @@ export function StoryBeatManager() {
 
       {(error || notice) && <p className={error ? "story-error" : "story-notice"}>{error || notice}</p>}
 
-      <div className="story-workspace">
+      <SplitWorkspace className="story-workspace" view={view}>
         <aside className="story-locations">
           <label className="story-search">
             <Search size={14} />
@@ -224,7 +227,7 @@ export function StoryBeatManager() {
           <div className="story-location-list">
             {locations.map((place) => (
               <button key={place.id} type="button" aria-pressed={place.id === selectedId}
-                onClick={() => { setSelectedId(place.id); setEditing(null); }}>
+                onClick={() => { setSelectedId(place.id); setEditing(null); view.show(); }}>
                 <span className="story-label">{place.map_label || "–"}</span>
                 <span>
                   <strong>{place.short_name || place.name}</strong>
@@ -344,7 +347,7 @@ export function StoryBeatManager() {
             <p className="story-empty">ยังไม่มีเนื้อเรื่องของจุดนี้ กด “เพิ่มรายการ” เพื่อใส่ของ ข่าว ความลับ หรือคำเตือน</p>
           )}
         </div>
-      </div>
+      </SplitWorkspace>
 
       <details className="story-rooms">
         <summary>ระดับข่าวและห้อง Discord</summary>

@@ -5,6 +5,8 @@ import PalaceMap from "../../components/PalaceMap";
 import { PALACE_LOCATIONS } from "../../data/palaceMap";
 import "./map-admin.css";
 import { CharacterAccessPicker } from "./CharacterAccessPicker";
+import { SplitWorkspace } from "../../components/layout/SplitWorkspace";
+import { useDetailView } from "../../components/layout/useDetailView";
 import { ListPagination } from "../../components/ui/ListPagination";
 import { locationConditionLabels, nightKindOptions } from "./followerLabels";
 import {
@@ -98,6 +100,7 @@ function TagPicker({ title, hint, kind, options, tags, onChange }) {
 }
 
 export function FollowerLocationManager() {
+  const view = useDetailView();
   const [locations, setLocations] = useState([]);
   const [selectedId, setSelectedId] = useState(null);
   const [form, setForm] = useState(emptyLocation);
@@ -180,6 +183,7 @@ export function FollowerLocationManager() {
   const pageLocations = filteredLocations.slice((currentPage - 1) * LOCATION_PAGE_SIZE, currentPage * LOCATION_PAGE_SIZE);
 
   function openForm(id, nextForm) {
+    view.show();
     setSelectedId(id);
     setForm(nextForm);
     setError("");
@@ -272,7 +276,7 @@ export function FollowerLocationManager() {
         availableLabels={locations.filter((location) => location.active).map((location) => location.map_label)} />}
       {loadError && <div className="map-setup-notice" role="alert">{loadError}</div>}
 
-      <div className="location-workspace">
+      <SplitWorkspace className="location-workspace" view={view}>
         <aside className="location-directory">
           <header>
             <div>
@@ -479,7 +483,7 @@ export function FollowerLocationManager() {
             )}
           </form>
         </section>
-      </div>
+      </SplitWorkspace>
     </div>
   );
 }

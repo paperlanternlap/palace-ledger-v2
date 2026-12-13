@@ -10,6 +10,8 @@ import {
   Search,
   X,
 } from "lucide-react";
+import { SplitWorkspace } from "../../components/layout/SplitWorkspace";
+import { useDetailView } from "../../components/layout/useDetailView";
 import {
   ListPagination,
 } from "../../components/ui/ListPagination";
@@ -347,6 +349,7 @@ function ReviewPanel({ submission, onReviewed, guidelines, submissions }) {
 }
 
 export function RpQueue({ focus, onWorkChanged }) {
+  const view = useDetailView(focus);
   const [submissions, setSubmissions] = useState([]);
   const [selected, setSelected] = useState(null);
   const [filter, setFilter] = useState(focus?.filter || "pending");
@@ -445,7 +448,7 @@ export function RpQueue({ focus, onWorkChanged }) {
 
   return (
     <>
-      <section className="queue-workspace">
+      <SplitWorkspace className="queue-workspace" view={view}>
         <aside className="queue-directory">
           <div className="queue-tools">
             <div>
@@ -489,7 +492,7 @@ export function RpQueue({ focus, onWorkChanged }) {
             submissions={submissionPages.pageItems}
             selectedId={selected?.id}
             loading={loading}
-            onSelect={setSelected}
+            onSelect={(submission) => { setSelected(submission); view.show(); }}
           />
           <ListPagination
             currentPage={submissionPages.currentPage}
@@ -507,9 +510,9 @@ export function RpQueue({ focus, onWorkChanged }) {
           submission={selected}
           guidelines={guidelines}
           submissions={submissions}
-          onReviewed={() => { onWorkChanged(); loadQueue(null, false); }}
+          onReviewed={() => { onWorkChanged(); view.close(); loadQueue(null, false); }}
         />
-      </section>
+      </SplitWorkspace>
 
       {showCreateModal && (
         <CreateSubmissionModal

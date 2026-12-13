@@ -1,4 +1,6 @@
 import { lazy, Suspense } from "react";
+import { SplitWorkspace } from "./SplitWorkspace";
+import { useDetailView } from "./useDetailView";
 
 function lazyNamed(loader, exportName) {
   return lazy(() => loader().then((module) => ({ default: module[exportName] })));
@@ -54,11 +56,12 @@ const RpQueue = lazyNamed(
 );
 
 function CharacterWorkspace({ directory, detail }) {
+  const view = useDetailView();
   return (
-    <section className="workspace min-h-0 flex-1">
-      <CharacterDirectory {...directory} />
+    <SplitWorkspace className="workspace min-h-0 flex-1" view={view}>
+      <CharacterDirectory {...directory} onSelect={(character) => { directory.onSelect(character); view.show(); }} />
       <CharacterDetail {...detail} />
-    </section>
+    </SplitWorkspace>
   );
 }
 

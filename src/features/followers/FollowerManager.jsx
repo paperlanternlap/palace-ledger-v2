@@ -9,6 +9,8 @@ import {
   UserRoundCheck,
   Users,
 } from "lucide-react";
+import { SplitWorkspace } from "../../components/layout/SplitWorkspace";
+import { useDetailView } from "../../components/layout/useDetailView";
 import {
   ListPagination,
 } from "../../components/ui/ListPagination";
@@ -272,6 +274,7 @@ function FollowerDetail({ follower, busy, onAssign, onEdit, onRelease }) {
 }
 
 export function FollowerManager() {
+  const view = useDetailView();
   const [followers, setFollowers] = useState([]);
   const [selected, setSelected] = useState(null);
   const [filter, setFilter] = useState("all");
@@ -447,7 +450,7 @@ export function FollowerManager() {
         {section === "locations" ? (
           <FollowerLocationManager />
         ) : (
-        <div className="follower-workspace">
+        <SplitWorkspace className="follower-workspace" view={view}>
         <aside className="follower-directory">
           <div className="follower-tools">
             <div className="follower-directory-title">
@@ -487,7 +490,7 @@ export function FollowerManager() {
                 followers={followerPages.pageItems}
                 selectedId={selected?.id}
                 loading={loading}
-                onSelect={setSelected}
+                onSelect={(follower) => { setSelected(follower); view.show(); }}
               />
               <ListPagination
                 currentPage={followerPages.currentPage}
@@ -509,7 +512,7 @@ export function FollowerManager() {
           onEdit={setEditing}
           onRelease={handleRelease}
         />
-        </div>
+        </SplitWorkspace>
         )}
       </section>
 

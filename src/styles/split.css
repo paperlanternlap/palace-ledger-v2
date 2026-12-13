@@ -1,0 +1,23 @@
+/* จอเล็ก: เปิดรายละเอียดเต็มหน้าแทนการต่อท้ายรายการ (ตัวเลข 920 ต้องตรงกับ useDetailView.js) */
+.detail-back { display: none; }
+
+@media (max-width: 920px) {
+  [data-detail] { grid-template-columns: minmax(0, 1fr) !important; grid-template-rows: minmax(0, 1fr); gap: 8px !important; }
+  [data-detail="true"] { grid-template-rows: auto minmax(0, 1fr); }
+  [data-detail="false"] > :nth-child(n + 3),
+  [data-detail="true"] > :nth-child(2),
+  [data-detail="true"]:has(> .npc-panel) > .npc-main { display: none !important; }
+  [data-detail="true"] > .detail-back { position: sticky; z-index: 34; top: 0; display: flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 8px; border: 0; color: var(--wine); background: #f5f4f3; font-size: 15px; font-weight: 650; text-align: left; }
+  [data-detail] > :nth-child(2) { max-height: none !important; }
+
+  /* ส่วนหัวของหน้าที่ไม่เกี่ยวกับรายการที่เปิดอยู่ */
+  .follower-page:has([data-detail="true"]) > :is(.follower-page-header, .follower-registry-controls),
+  :is(.npc-admin, .story-admin, .map-location-admin):has(> [data-detail="true"]) > :not([data-detail], .story-error, .story-notice) { display: none; }
+}
+
+@media (max-width: 820px) {
+  /* ถ้ากล่องนี้เลื่อนเอง ปุ่มกลับที่ตรึงไว้จะทับหัวข้อ */
+  .npc-admin, .story-admin, .map-location-admin, .follower-page { height: auto !important; overflow: visible !important; }
+  [data-detail="true"] > .detail-back { top: 52px; background: #f3eff0; }
+  [data-detail] > :nth-child(3) { height: auto !important; }
+}

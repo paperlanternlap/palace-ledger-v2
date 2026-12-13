@@ -10,6 +10,8 @@ import {
   Truck,
   X,
 } from "lucide-react";
+import { SplitWorkspace } from "../../components/layout/SplitWorkspace";
+import { useDetailView } from "../../components/layout/useDetailView";
 import { ListPagination } from "../../components/ui/ListPagination";
 import { useListPagination } from "../../components/ui/useListPagination";
 import {
@@ -260,6 +262,7 @@ function RequestDetail({ request, onChanged }) {
 }
 
 export function AcquisitionRequestQueue({ focus, onWorkChanged }) {
+  const view = useDetailView(focus);
   const [requests, setRequests] = useState([]);
   const [selected, setSelected] = useState(null);
   const [filter, setFilter] = useState("active");
@@ -306,7 +309,7 @@ export function AcquisitionRequestQueue({ focus, onWorkChanged }) {
   const pages = useListPagination(filtered, 6, `${filter}|${search}`, focus?.id);
 
   return (
-    <section className="item-request-workspace">
+    <SplitWorkspace className="item-request-workspace" view={view}>
       <aside className="item-request-directory">
         <div className="item-request-tools">
           <div className="request-directory-heading">
@@ -350,7 +353,7 @@ export function AcquisitionRequestQueue({ focus, onWorkChanged }) {
                   type="button"
                   key={request.id}
                   className={`item-request-row ${selected?.id === request.id ? "selected" : ""}`}
-                  onClick={() => setSelected(request)}
+                  onClick={() => { setSelected(request); view.show(); }}
                 >
                   <div className="request-row-icon"><ShoppingBasket size={19} /></div>
                   <span className="request-row-copy">
@@ -369,6 +372,6 @@ export function AcquisitionRequestQueue({ focus, onWorkChanged }) {
         )}
       </aside>
       <RequestDetail key={selected?.id || "empty"} request={selected} onChanged={(requestId) => { onWorkChanged(); loadRequests(requestId); }} />
-    </section>
+    </SplitWorkspace>
   );
 }

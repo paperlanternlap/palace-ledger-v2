@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Search, X } from "lucide-react";
+import { SplitWorkspace } from "../../components/layout/SplitWorkspace";
+import { useDetailView } from "../../components/layout/useDetailView";
 import {
   RELATIONSHIP_LEVELS,
   getNpcWorkspace,
@@ -177,6 +179,7 @@ function ChannelEditor({ channel, week, items, onClose, onSaved }) {
 }
 
 export function NpcRelationshipManager() {
+  const view = useDetailView();
   const [workspace, setWorkspace] = useState(null);
   const [error, setError] = useState(null);
   const [channelId, setChannelId] = useState(null);
@@ -245,14 +248,14 @@ export function NpcRelationshipManager() {
     setPanel(null);
     setAddSearch("");
   };
-  const choose = (id) => { setChannelId(id); setPanel(null); setAddSearch(""); };
+  const choose = (id) => { setChannelId(id); setPanel(null); setAddSearch(""); view.show(); };
 
   return (
     <section className="npc-admin">
       <div className="npc-toolbar">
         <p>สัปดาห์ {week} · ระดับ {RELATIONSHIP_LEVELS.map((item) => `${item.level} ${item.label}`).join(" / ")}</p>
       </div>
-      <div className="npc-workspace npc-split">
+      <SplitWorkspace className="npc-workspace npc-split" view={view} onBack={() => (panel ? setPanel(null) : view.close())}>
         <nav className="npc-list" aria-label="รายชื่อ NPC">
           <div className="npc-search">
             <Search size={16} />
@@ -338,7 +341,7 @@ export function NpcRelationshipManager() {
             onSaved={afterSave}
           />
         )}
-      </div>
+      </SplitWorkspace>
     </section>
   );
 }
