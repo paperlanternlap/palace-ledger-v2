@@ -1,3 +1,4 @@
+import { staffErrorText } from "../../utils/staffError";
 import { useState } from "react";
 import { UserPlus, X } from "lucide-react";
 import { createCharacter } from "./characterService";
@@ -34,7 +35,7 @@ export function CreateCharacterModal({ onClose, onCreated }) {
       setError(
         result.error.code === "23505"
           ? "ชื่อผู้ใช้นี้ถูกใช้แล้ว"
-          : result.error.message || "เพิ่มตัวละครไม่สำเร็จ",
+          : staffErrorText(result.error, "เพิ่มตัวละครไม่สำเร็จ"),
       );
       return;
     }

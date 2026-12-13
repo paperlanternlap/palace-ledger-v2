@@ -28,7 +28,7 @@ const builders = {
   // การจัดหาไม่มีขั้นไหนที่รอผู้เล่น ของที่ระบบส่งเองถูกตัดออกตั้งแต่ตอนโหลด
   "acquisition-requests": (row) => ({
     title: row.character?.character_name,
-    detail: `จัดหา${row.item?.name || "ของที่ไม่พบในคลัง"} ${row.quantity} ชิ้น`,
+    detail: `ขอซื้อ${row.item?.name || "ของที่ไม่พบในคลัง"} ${row.quantity} ชิ้น`,
     label: ACQUISITION_STATUS_LABELS[row.status] || row.status,
     turn: "staff",
     filter: "active",

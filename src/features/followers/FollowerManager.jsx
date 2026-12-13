@@ -1,3 +1,5 @@
+import { staffErrorText } from "../../utils/staffError";
+import { LoadError } from "../../components/ui/LoadError";
 import { useEffect, useMemo, useState } from "react";
 import {
   BrainCircuit,
@@ -20,7 +22,6 @@ import {
   getFollowers,
   releaseFollower,
 } from "./followerService";
-import { FollowerLocationManager } from "./FollowerLocationManager";
 import { FollowerTraitList } from "./FollowerTraitList";
 import { slotLabels, sourceLabels, typeLabels } from "./followerLabels";
 
@@ -282,25 +283,18 @@ export function FollowerManager() {
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
-  const [setupRequired, setSetupRequired] = useState(false);
+  const [loadError, setLoadError] = useState("");
   const [showCreate, setShowCreate] = useState(false);
   const [editing, setEditing] = useState(null);
   const [assigning, setAssigning] = useState(null);
-  const [section, setSection] = useState("registry");
 
   async function loadFollowers(preferredId, preserveCurrent = true) {
     setLoading(true);
     const { data, error } = await getFollowers();
     if (error) {
-      setSetupRequired(
-          error.code === "42P01" ||
-          error.code === "PGRST205" ||
-          error.message?.includes("follower_master"),
-      );
-      setFollowers([]);
-      setSelected(null);
+      setLoadError(staffErrorText(error, "โหลดผู้ติดตามไม่สำเร็จ"));
     } else {
-      setSetupRequired(false);
+      setLoadError("");
       setFollowers(data || []);
       setSelected((current) => {
         const id = preferredId || (preserveCurrent ? current?.id : null);
@@ -367,7 +361,7 @@ export function FollowerManager() {
     const { error } = await releaseFollower(follower.id);
     setBusy(false);
     if (error) {
-      window.alert(error.message || "ปลดผู้ติดตามไม่สำเร็จ");
+      window.alert(staffErrorText(error, "ปลดผู้ติดตามไม่สำเร็จ"));
       return;
     }
     await loadFollowers(follower.id);
@@ -375,81 +369,7 @@ export function FollowerManager() {
 
   return (
     <>
-      <section className={`follower-page ${section}`}>
-        <header className="follower-page-header">
-          <div className="follower-page-context">
-            <span>ระบบผู้ติดตาม</span>
-            <h2>
-              {section === "registry"
-                ? "ทะเบียนและการจัดสรรผู้ติดตาม"
-                : "พื้นที่และกติกาการสำรวจ"}
-            </h2>
-            <p>
-              {section === "registry"
-                ? "ดูเจ้าของ ประวัติ และความถนัดของผู้ติดตาม"
-                : "กำหนดสถานที่ที่ผู้เล่นเลือกสำรวจ Tag ที่เกี่ยวข้อง และโอกาสสำเร็จพื้นฐาน"}
-            </p>
-          </div>
-          <nav className="follower-section-tabs" aria-label="ส่วนจัดการผู้ติดตาม">
-            <button
-              type="button"
-              className={section === "registry" ? "active" : ""}
-              onClick={() => setSection("registry")}
-            >
-              <Users size={15} /> ทะเบียนผู้ติดตาม
-            </button>
-            <button
-              type="button"
-              className={section === "locations" ? "active" : ""}
-              onClick={() => setSection("locations")}
-            >
-              <MapPin size={15} /> พื้นที่สำรวจ
-            </button>
-          </nav>
-        </header>
-
-        {section === "registry" && (
-          <div className="follower-registry-controls">
-            <div className="follower-filter-row">
-              <label className="follower-status-filter">
-                <span>สถานะผู้ติดตาม</span>
-                <select
-                  value={filter}
-                  onChange={(event) => {
-                    setFilter(event.target.value);
-                    setSelected(null);
-                  }}
-                >
-                  <option value="all">ทั้งหมด ({overview.total})</option>
-                  <option value="available">พร้อมรับสมัคร ({overview.available})</option>
-                  <option value="assigned">มีเจ้าของแล้ว ({overview.assigned})</option>
-                  <option value="on_mission">กำลังสำรวจ ({overview.onMission})</option>
-                  <option value="unavailable">ใช้งานไม่ได้ ({overview.unavailable})</option>
-                  <option value="retired">คืนวังแล้ว ({overview.retired})</option>
-                </select>
-              </label>
-              <label className="follower-status-filter">
-                <span>ที่มา</span>
-                <select
-                  value={sourceFilter}
-                  onChange={(event) => {
-                    setSourceFilter(event.target.value);
-                    setSelected(null);
-                  }}
-                >
-                  <option value="all">ทุกที่มา</option>
-                  <option value="shop">จากร้าน</option>
-                  <option value="retinue">ประจำตำแหน่ง</option>
-                  <option value="event">จากเหตุการณ์</option>
-                </select>
-              </label>
-            </div>
-          </div>
-        )}
-
-        {section === "locations" ? (
-          <FollowerLocationManager />
-        ) : (
+      <section className="follower-page">
         <SplitWorkspace className="follower-workspace" view={view}>
         <aside className="follower-directory">
           <div className="follower-tools">
@@ -460,7 +380,7 @@ export function FollowerManager() {
               </div>
               <button
                 type="button"
-                disabled={setupRequired}
+                disabled={Boolean(loadError)}
                 onClick={() => setShowCreate(true)}
               >
                 <Plus size={14} /> เพิ่มผู้ติดตาม
@@ -475,15 +395,28 @@ export function FollowerManager() {
                 onChange={(event) => setSearch(event.target.value)}
               />
             </div>
+            <div className="follower-filters">
+              <select aria-label="สถานะผู้ติดตาม" value={filter}
+                onChange={(event) => { setFilter(event.target.value); setSelected(null); }}>
+                <option value="all">ทุกสถานะ ({overview.total})</option>
+                <option value="available">พร้อมรับสมัคร ({overview.available})</option>
+                <option value="assigned">มีเจ้าของแล้ว ({overview.assigned})</option>
+                <option value="on_mission">ออกภารกิจ ({overview.onMission})</option>
+                <option value="unavailable">ใช้งานไม่ได้ ({overview.unavailable})</option>
+                <option value="retired">คืนวังแล้ว ({overview.retired})</option>
+              </select>
+              <select aria-label="ที่มาของผู้ติดตาม" value={sourceFilter}
+                onChange={(event) => { setSourceFilter(event.target.value); setSelected(null); }}>
+                <option value="all">ทุกที่มา</option>
+                <option value="shop">จากร้าน</option>
+                <option value="retinue">ประจำตำแหน่ง</option>
+                <option value="event">จากเหตุการณ์</option>
+              </select>
+            </div>
           </div>
 
-          {setupRequired ? (
-            <div className="follower-setup">
-              <Users size={27} />
-              <strong>ต้องเพิ่มตารางผู้ติดตามก่อน</strong>
-              <span>รัน migration แล้วทะเบียนจริงจะปรากฏตรงนี้</span>
-              <code>20260730_upgrade_follower_master.sql</code>
-            </div>
+          {loadError ? (
+            <LoadError message={loadError} onRetry={loadFollowers} />
           ) : (
             <>
               <FollowerList
@@ -513,7 +446,6 @@ export function FollowerManager() {
           onRelease={handleRelease}
         />
         </SplitWorkspace>
-        )}
       </section>
 
       {showCreate && (

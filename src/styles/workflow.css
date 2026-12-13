@@ -103,3 +103,10 @@
   .request-facts dl > div { grid-template-columns: 1fr; gap: 0; }
   .request-steps { gap: 8px 14px; }
 }
+
+.load-error { display: flex; flex-direction: column; align-items: center; gap: 12px; margin: auto; padding: 36px 20px; color: var(--muted); text-align: center; }
+.load-error svg { color: var(--wine); }
+.load-error strong { max-width: 360px; color: var(--ink); font-size: 14px; font-weight: 600; line-height: 1.7; }
+.load-error button { min-height: 40px; display: inline-flex; align-items: center; gap: 7px; padding: 0 16px; border: 1px solid var(--wine-line); border-radius: 9px; color: var(--wine); background: #fff; font-size: 13px; font-weight: 650; }
+.follower-filters { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.follower-filters select { min-width: 0; min-height: 40px; padding: 0 10px; border: 1px solid var(--line); border-radius: 9px; color: var(--ink); background: #fff; font-size: 13px; }

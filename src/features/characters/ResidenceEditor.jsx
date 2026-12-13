@@ -1,3 +1,4 @@
+import { staffErrorText } from "../../utils/staffError";
 import { useState } from "react";
 import { supabase } from "../../supabase";
 
@@ -32,7 +33,7 @@ export function ResidenceEditor({ character, onSaved }) {
       .eq("id", character.id);
     setBusy(false);
     if (saveError) {
-      setError(saveError.message || "บันทึกไม่สำเร็จ");
+      setError(staffErrorText(saveError, "บันทึกไม่สำเร็จ"));
       return;
     }
     setMasterName(options.find((option) => String(option.id) === serves)?.character_name || "");

@@ -1,3 +1,4 @@
+import { staffErrorText } from "../../utils/staffError";
 import { useEffect, useState } from "react";
 import { supabase } from "../../supabase";
 
@@ -15,7 +16,7 @@ export function CharacterConditions({ characterId, onSaved }) {
     let active = true;
     supabase.rpc("get_character_conditions", { p_character_id: characterId }).then(({ data, error: loadError }) => {
       if (!active) return;
-      if (loadError) setError("โหลดสถานะไม่ได้ กรุณาตรวจว่าติดตั้งระบบสถานะแล้ว และเปิดหน้าตัวละครใหม่");
+      if (loadError) setError(staffErrorText(loadError, "โหลดสถานะไม่สำเร็จ"));
       else { setRecord(data); setConditionsText(data.conditions.join("\n")); setNote(data.note); }
     }).catch(() => {
       if (active) setError("เชื่อมต่อไม่ได้ กรุณาเปิดหน้าตัวละครใหม่");
@@ -38,7 +39,7 @@ export function CharacterConditions({ characterId, onSaved }) {
       if (saveError) {
         setError(saveError.message?.includes("reload")
           ? "ข้อมูลเปลี่ยนแล้ว กรุณาเลือกตัวละครอื่นแล้วกลับมาเปิดใหม่ก่อนบันทึก"
-          : "บันทึกไม่สำเร็จ กรุณาตรวจสิทธิ์ทีมงานและการติดตั้งระบบ แล้วลองใหม่");
+          : staffErrorText(saveError, "บันทึกไม่สำเร็จ"));
       } else {
         setRecord(data); setConditionsText(data.conditions.join("\n")); setNote(data.note); setNotice("บันทึกสถานะแล้ว");
         onSaved?.();

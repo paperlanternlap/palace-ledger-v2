@@ -508,8 +508,7 @@
   font-size: 12px;
 }
 
-.request-empty,
-.request-setup-inline {
+.request-empty {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -524,8 +523,7 @@
   font-size: 12px;
 }
 
-.request-empty strong,
-.request-setup-inline strong {
+.request-empty strong {
   color: var(--ink);
 }
 
@@ -534,22 +532,6 @@
   color: var(--muted);
   font-size: 12px;
   text-align: center;
-}
-
-.request-setup-inline {
-  flex: 1;
-  gap: 5px;
-  padding: 24px;
-  font-size: 12px;
-}
-
-.request-setup-inline code {
-  margin-top: 7px;
-  padding: 6px 8px;
-  border-radius: 6px;
-  color: var(--red);
-  background: #f2edee;
-  font-size: 12px;
 }
 
 .item-request-modal {

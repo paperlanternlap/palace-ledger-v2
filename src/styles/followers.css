@@ -6,39 +6,6 @@
   gap: 14px;
 }
 
-.follower-registry-controls {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.follower-filter-row {
-  display: flex;
-  align-items: stretch;
-  gap: 8px;
-}
-
-.follower-status-filter {
-  min-width: 260px;
-  flex: 1;
-  display: grid;
-  grid-template-columns: auto minmax(180px, 320px);
-  align-items: center;
-  gap: 10px;
-  padding: 6px 10px;
-  border: 1px solid var(--line);
-  border-radius: 11px;
-  background: rgb(255 255 255 / 72%);
-}
-
-.follower-status-filter > span {
-  color: var(--ink);
-  font-size: 12px;
-  white-space: nowrap;
-  font-weight: 700;
-}
-
-.follower-status-filter select,
 .mission-status-filter select {
   width: 100%;
   height: 36px;
@@ -52,83 +19,13 @@
   cursor: pointer;
 }
 
-.follower-status-filter select:hover,
-.follower-status-filter select:focus,
 .mission-status-filter select:hover,
 .mission-status-filter select:focus {
   border-color: #d38a9b;
 }
 
-.follower-status-filter select:focus,
 .mission-status-filter select:focus {
   outline: 3px solid rgb(139 45 67 / .1);
-}
-
-.follower-page-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  flex: 0 0 auto;
-  padding: 16px 18px;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: var(--paper);
-  box-shadow: 0 10px 28px rgb(56 49 51 / 5%);
-}
-
-.follower-page-context {
-  min-width: 0;
-}
-
-.follower-page-context > span {
-  color: var(--red);
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.follower-page-context h2 {
-  margin: 2px 0 1px;
-  color: var(--ink);
-  font: 700 17px/1.35 "Noto Sans Thai", sans-serif;
-}
-
-.follower-page-context p {
-  margin: 0;
-  color: var(--muted);
-  font-size: 12px;
-}
-
-.follower-section-tabs {
-  flex: 0 0 auto;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 4px;
-  border: 1px solid var(--line);
-  border-radius: 11px;
-  background: #f2edee;
-}
-
-.follower-section-tabs button {
-  min-height: 38px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 6px 14px;
-  border: 0;
-  border-radius: 8px;
-  color: var(--muted);
-  background: transparent;
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.follower-section-tabs button.active {
-  color: var(--red);
-  background: white;
-  box-shadow: 0 3px 9px rgb(56 49 51 / 10%);
 }
 
 .mission-workspace {
@@ -1433,8 +1330,7 @@
   font-weight: 700;
 }
 
-.follower-empty,
-.follower-setup {
+.follower-empty {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1449,8 +1345,7 @@
   font-size: 12px;
 }
 
-.follower-empty strong,
-.follower-setup strong {
+.follower-empty strong {
   color: var(--ink);
 }
 
@@ -1459,22 +1354,6 @@
   color: var(--muted);
   font-size: 12px;
   text-align: center;
-}
-
-.follower-setup {
-  flex: 1;
-  gap: 5px;
-  padding: 24px;
-  font-size: 12px;
-}
-
-.follower-setup code {
-  margin-top: 7px;
-  padding: 6px 8px;
-  border-radius: 6px;
-  color: var(--red);
-  background: #f2edee;
-  font-size: 12px;
 }
 
 .follower-modal {
@@ -1571,9 +1450,6 @@
 }
 
 @media (min-width: 1600px) {
-  .follower-status-filter,
-  .follower-section-tabs button { font-size: 12px; }
-  .follower-section-tabs span { font-size: 12px; }
   .follower-directory-title h2 { font-size: 18px; }
   .follower-directory-title span,
   .follower-directory-title button,
@@ -1593,15 +1469,6 @@
 @media (max-width: 920px) {
   .follower-page {
     overflow: visible;
-  }
-
-  .follower-filter-row {
-    flex-direction: column;
-  }
-
-  .follower-status-filter {
-    width: 100%;
-    grid-template-columns: 1fr 1fr;
   }
 
   .follower-workspace {
@@ -1636,19 +1503,6 @@
 }
 
 @media (max-width: 620px) {
-  .follower-page-header {
-    align-items: stretch;
-    flex-direction: column;
-    padding: 14px;
-  }
-
-  .follower-section-tabs {
-    width: 100%;
-  }
-
-  .follower-section-tabs button {
-    flex: 1;
-  }
 
   .follower-profile {
     grid-template-columns: 64px minmax(0, 1fr);
@@ -1684,9 +1538,6 @@
 }
 
 @media (max-width: 440px) {
-  .follower-status-filter {
-    grid-template-columns: 1fr;
-  }
 
   .follower-levels,
   .follower-capabilities,

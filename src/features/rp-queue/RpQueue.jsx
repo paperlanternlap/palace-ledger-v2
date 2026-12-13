@@ -1,9 +1,10 @@
+import { staffErrorText } from "../../utils/staffError";
+import { LoadError } from "../../components/ui/LoadError";
 import { useEffect, useMemo, useState } from "react";
 import {
   Check,
   Clock3,
   ExternalLink,
-  FileWarning,
   Link2,
   Plus,
   RotateCcw,
@@ -73,7 +74,7 @@ function SubmissionList({
       <div className="queue-empty">
         <Clock3 size={24} />
         <strong>ไม่มีรายการในสถานะนี้</strong>
-        <span>รายการที่ลูกมูส่งจะปรากฏที่นี่</span>
+        <span>ผลงานที่ผู้เล่นส่งจะขึ้นที่นี่</span>
       </div>
     );
   }
@@ -121,7 +122,7 @@ function SubmissionEvents({ submissionId }) {
     let active = true;
     getRpSubmissionEvents(submissionId).then(({ data, error: loadError }) => {
       if (!active) return;
-      if (loadError) setError("โหลดประวัติไม่ได้ กรุณาตรวจการติดตั้งระบบส่งงานแก้ไข");
+      if (loadError) setError(staffErrorText(loadError, "โหลดประวัติไม่สำเร็จ"));
       else setEvents(data || []);
     }).catch(() => { if (active) setError("เชื่อมต่อไม่ได้"); });
     return () => { active = false; };
@@ -186,7 +187,7 @@ function ReviewPanel({ submission, onReviewed, guidelines, submissions }) {
 
     if (reviewError) {
       setError(reviewError.message?.includes("reload") ? "รายการเปลี่ยนแล้ว กรุณาโหลดคิวใหม่ก่อนตรวจ"
-        : reviewError.code === "PGRST202" ? "กรุณาติดตั้ง SQL ระบบส่งงานแก้ไขก่อนตรวจ" : reviewError.message || "บันทึกผลตรวจไม่สำเร็จ");
+        : staffErrorText(reviewError, "บันทึกผลตรวจไม่สำเร็จ"));
       return;
     }
     onReviewed();
@@ -203,7 +204,7 @@ function ReviewPanel({ submission, onReviewed, guidelines, submissions }) {
       const { error: closeError } = await supersedeRpSubmission({ submissionId: submission.id,
         replacementId: Number(replacementId), note: note.trim(), expectedUpdatedAt: submission.updated_at });
       if (closeError) setError(closeError.message?.includes("reload") ? "รายการเปลี่ยนแล้ว กรุณาโหลดคิวใหม่"
-        : "ปิดรายการไม่ได้ กรุณาตรวจการติดตั้งระบบและเลือกรายการที่ยังไม่ถูกปิดแทนที่");
+        : staffErrorText(closeError, "ปิดรายการไม่สำเร็จ"));
       else onReviewed();
     } catch { setError("เชื่อมต่อไม่ได้ กรุณาลองใหม่"); }
     finally { setSubmitting(false); }
@@ -292,7 +293,7 @@ function ReviewPanel({ submission, onReviewed, guidelines, submissions }) {
         </div>
 
         <label>
-          หมายเหตุจากทีมงาน
+          ข้อความถึงผู้เล่น (ผู้เล่นเห็นข้อความนี้)
           <textarea
             rows="3"
             value={note}
@@ -340,7 +341,7 @@ function ReviewPanel({ submission, onReviewed, guidelines, submissions }) {
             </select>
           </label>
           {replacementId && <a href={replacements.find((entry) => String(entry.id) === replacementId)?.role_url} target="_blank" rel="noreferrer">เปิดลิงก์รายการที่เลือก</a>}
-          <p>ระบุเหตุผลในหมายเหตุด้านบน รายการนี้จะถูกซ่อนจากผู้เล่นและไม่ให้คะแนน</p>
+          <p>เขียนเหตุผลในข้อความด้านบน รายการนี้จะถูกซ่อนจากผู้เล่นและไม่ให้คะแนน</p>
           <button type="button" className="secondary-button" disabled={submitting || !replacementId || !note.trim()} onClick={closeDuplicate}>ปิดเป็นรายการที่ถูกแทนที่</button>
         </details>
       </div>}
@@ -355,7 +356,7 @@ export function RpQueue({ focus, onWorkChanged }) {
   const [filter, setFilter] = useState(focus?.filter || "pending");
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
-  const [setupRequired, setSetupRequired] = useState(false);
+  const [loadError, setLoadError] = useState("");
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [guidelines, setGuidelines] = useState(rewardGuidelines);
 
@@ -364,14 +365,9 @@ export function RpQueue({ focus, onWorkChanged }) {
     const { data, error } = await getRpSubmissions();
 
     if (error) {
-      setSetupRequired(
-        error.code === "42P01" ||
-          error.code === "PGRST205" ||
-          error.message?.includes("rp_submissions"),
-      );
-      setSubmissions([]);
+      setLoadError(staffErrorText(error, "โหลดผลงานไม่สำเร็จ"));
     } else {
-      setSetupRequired(false);
+      setLoadError("");
       setSubmissions(data || []);
       setSelected((current) => {
         const selectedId =
@@ -430,22 +426,6 @@ export function RpQueue({ focus, onWorkChanged }) {
     focus?.id,
   );
 
-  if (setupRequired) {
-    return (
-      <section className="queue-setup">
-        <div className="setup-icon">
-          <FileWarning size={28} />
-        </div>
-        <h2>คิวตรวจผลงานพร้อมแล้ว แต่ฐานข้อมูลยังไม่มีตาราง</h2>
-        <p>
-          รันไฟล์ migration ที่เตรียมไว้ใน Supabase SQL Editor
-          แล้วเพิ่มบัญชีทีมงานก่อนเปิดใช้งานจริง
-        </p>
-        <code>supabase/migrations/20260729_create_rp_queue.sql</code>
-      </section>
-    );
-  }
-
   return (
     <>
       <SplitWorkspace className="queue-workspace" view={view}>
@@ -488,12 +468,14 @@ export function RpQueue({ focus, onWorkChanged }) {
               </select>
             </label>
           </div>
+          {loadError ? <LoadError message={loadError} onRetry={() => loadQueue()} /> : (
           <SubmissionList
             submissions={submissionPages.pageItems}
             selectedId={selected?.id}
             loading={loading}
             onSelect={(submission) => { setSelected(submission); view.show(); }}
           />
+          )}
           <ListPagination
             currentPage={submissionPages.currentPage}
             totalPages={submissionPages.totalPages}

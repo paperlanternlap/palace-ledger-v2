@@ -185,15 +185,15 @@ export function CharacterDetail({
           <div className="character-command-actions">
             <button type="button" onClick={() => onAdjust("rp")}>
               <Coins size={17} />
-              <span>จัดการ RP</span>
+              <span>ปรับ RP</span>
             </button>
             <button type="button" onClick={() => onAdjust("favor")}>
               <HeartHandshake size={17} />
-              <span>โปรดปราน</span>
+              <span>ปรับโปรดปราน</span>
             </button>
             <button type="button" onClick={onGrantItem}>
               <PackagePlus size={17} />
-              <span>จัดการไอเท็ม</span>
+              <span>ให้หรือเก็บของ</span>
             </button>
           </div>
         </section>
@@ -215,6 +215,39 @@ export function CharacterDetail({
             </button>
           </div>
         </section>
+      </div>
+
+      <div className="detail-sections">
+        <section className="sub-card">
+          <div className="section-heading">
+            <div>
+              <PackageOpen size={18} />
+              <h3>คลังเก็บของ</h3>
+            </div>
+            <span>{inventory.length} รายการ</span>
+          </div>
+          <div className="scroll-area">
+            <Inventory items={inventory} loading={loading} />
+          </div>
+        </section>
+
+        <section className="sub-card activity-card">
+          <div className="section-heading">
+            <div>
+              <Activity size={18} />
+              <h3>กิจกรรมล่าสุด</h3>
+            </div>
+            <span>{history.length} รายการ</span>
+          </div>
+          <div className="scroll-area">
+            <History
+              key={character.id}
+              items={history}
+              loading={loading}
+            />
+          </div>
+        </section>
+        <CharacterConditions key={character.id} characterId={character.id} onSaved={onConditionsSaved} />
       </div>
 
       <section className="character-npc-card">
@@ -245,39 +278,6 @@ export function CharacterDetail({
           <p className="character-npc-empty">ตัวละครนี้ยังไม่มี NPC ที่รู้จัก</p>
         )}
       </section>
-
-      <div className="detail-sections">
-        <CharacterConditions key={character.id} characterId={character.id} onSaved={onConditionsSaved} />
-        <section className="sub-card">
-          <div className="section-heading">
-            <div>
-              <PackageOpen size={18} />
-              <h3>คลังเก็บของ</h3>
-            </div>
-            <span>{inventory.length} รายการ</span>
-          </div>
-          <div className="scroll-area">
-            <Inventory items={inventory} loading={loading} />
-          </div>
-        </section>
-
-        <section className="sub-card activity-card">
-          <div className="section-heading">
-            <div>
-              <Activity size={18} />
-              <h3>กิจกรรมล่าสุด</h3>
-            </div>
-            <span>{history.length} รายการ</span>
-          </div>
-          <div className="scroll-area">
-            <History
-              key={character.id}
-              items={history}
-              loading={loading}
-            />
-          </div>
-        </section>
-      </div>
     </section>
   );
 }

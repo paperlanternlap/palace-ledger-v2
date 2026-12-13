@@ -1,3 +1,5 @@
+import { staffErrorText } from "../../utils/staffError";
+import { LoadError } from "../../components/ui/LoadError";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Search, X } from "lucide-react";
 import { SplitWorkspace } from "../../components/layout/SplitWorkspace";
@@ -12,8 +14,6 @@ import {
   setRelationship,
 } from "./npcService";
 import "./npc.css";
-
-const SETUP_FILE = "public/setup/enable-followers-items-npc-relationships.sql";
 
 function RelationshipEditor({ character, channel, level, items, onClose, onSaved }) {
   const [nextLevel, setNextLevel] = useState(level ?? 0);
@@ -37,7 +37,7 @@ function RelationshipEditor({ character, channel, level, items, onClose, onSaved
     const { error: saveError } = await setRelationship(character.id, channel.id, nextLevel, reason.trim());
     setSaving(false);
     if (saveError) {
-      setError(saveError.message || "บันทึกไม่สำเร็จ");
+      setError(staffErrorText(saveError, "บันทึกไม่สำเร็จ"));
       return;
     }
     onSaved();
@@ -135,7 +135,7 @@ function ChannelEditor({ channel, week, items, onClose, onSaved }) {
     });
     setSaving(false);
     if (saveError) {
-      setError(saveError.message || "บันทึกไม่สำเร็จ");
+      setError(staffErrorText(saveError, "บันทึกไม่สำเร็จ"));
       return;
     }
     onSaved();
@@ -218,13 +218,7 @@ export function NpcRelationshipManager() {
 
   if (error) {
     return (
-      <section className="npc-admin">
-        <p className="npc-error">
-          {error.missingSchema
-            ? `ต้องรัน ${SETUP_FILE} ใน Supabase ก่อน`
-            : error.error?.message || "โหลดข้อมูลไม่สำเร็จ"}
-        </p>
-      </section>
+      <LoadError message={staffErrorText(error.error, "โหลดข้อมูล NPC ไม่สำเร็จ")} onRetry={load} />
     );
   }
   if (!workspace) return <section className="npc-admin"><p className="npc-muted">กำลังโหลด...</p></section>;

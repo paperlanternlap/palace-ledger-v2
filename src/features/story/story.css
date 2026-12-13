@@ -62,9 +62,6 @@
 .story-rooms th { text-align: left; font-size: 12px; font-weight: 600; color: #6e5f63; padding: 4px 8px; }
 .story-rooms td { padding: 4px 8px; }
 .story-rooms input { width: 100%; min-height: 34px; padding: 5px 9px; border: 1px solid #cac3c5; border-radius: 7px; font-size: 13px; }
-.story-setup { margin: auto; max-width: 440px; padding: 20px; background: #f2edef; border: 1px solid #e9d5ad; border-radius: 10px; font-size: 13px; }
-.story-setup div { display: flex; gap: 8px; margin-top: 10px; }
-.story-setup button { border: 1px solid #cbc4c6; background: white; border-radius: 8px; padding: 8px 12px; }
 
 @media (max-width: 860px) {
   .story-admin { overflow-y: auto; }

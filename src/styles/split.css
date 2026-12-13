@@ -11,7 +11,6 @@
   [data-detail] > :nth-child(2) { max-height: none !important; }
 
   /* ส่วนหัวของหน้าที่ไม่เกี่ยวกับรายการที่เปิดอยู่ */
-  .follower-page:has([data-detail="true"]) > :is(.follower-page-header, .follower-registry-controls),
   :is(.npc-admin, .story-admin, .map-location-admin):has(> [data-detail="true"]) > :not([data-detail], .story-error, .story-notice) { display: none; }
 }
 

@@ -1,3 +1,4 @@
+import { staffErrorText } from "../../utils/staffError";
 import { useEffect, useState } from "react";
 import { Pencil, UserPlus, Users, X } from "lucide-react";
 import {
@@ -18,8 +19,7 @@ const knownTypes = followerTypeGroups.flatMap((group) => group.types);
 
 function saveErrorText(error) {
   if (error.code === "23505") return "มีผู้ติดตามชื่อนี้อยู่แล้ว";
-  if (error.code === "PGRST202") return "ยังไม่ได้รัน save-follower-profile.sql ใน Supabase";
-  return error.message || "บันทึกผู้ติดตามไม่สำเร็จ";
+  return staffErrorText(error, "บันทึกผู้ติดตามไม่สำเร็จ");
 }
 
 function TraitPicker({ title, hint, kind, catalog, selected, onToggle }) {

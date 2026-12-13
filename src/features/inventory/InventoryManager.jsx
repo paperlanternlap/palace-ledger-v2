@@ -1,3 +1,5 @@
+import { staffErrorText } from "../../utils/staffError";
+import { LoadError } from "../../components/ui/LoadError";
 import { useEffect, useMemo, useState } from "react";
 import {
   AlertTriangle,
@@ -144,7 +146,7 @@ export function InventoryManager() {
   const [routeFilter, setRouteFilter] = useState("shop");
   const [stockFilter, setStockFilter] = useState("all");
   const [loading, setLoading] = useState(true);
-  const [setupRequired, setSetupRequired] = useState(false);
+  const [loadError, setLoadError] = useState("");
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [adjustingItem, setAdjustingItem] = useState(null);
   const [editingItem, setEditingItem] = useState(null);
@@ -153,14 +155,9 @@ export function InventoryManager() {
     setLoading(true);
     const { data, error } = await getCatalogItems();
     if (error) {
-      setSetupRequired(
-        error.code === "42P01" ||
-          error.code === "PGRST205" ||
-          error.message?.includes("items"),
-      );
-      setItems([]);
+      setLoadError(staffErrorText(error, "โหลดคลังของไม่สำเร็จ"));
     } else {
-      setSetupRequired(false);
+      setLoadError("");
       setItems(data || []);
     }
     setLoading(false);
@@ -227,16 +224,7 @@ export function InventoryManager() {
     `${routeFilter}|${stockFilter}|${search}`,
   );
 
-  if (setupRequired) {
-    return (
-      <section className="inventory-setup">
-        <Boxes size={30} />
-        <h2>คลังกลางพร้อมแล้ว แต่ยังไม่ได้ติดตั้งตาราง</h2>
-        <p>รัน migration นี้ใน Supabase SQL Editor เพื่อเปิดใช้งาน</p>
-        <code>supabase/migrations/20260730_create_item_catalog.sql</code>
-      </section>
-    );
-  }
+  if (loadError) return <LoadError message={loadError} onRetry={loadItems} />;
 
   return (
     <>

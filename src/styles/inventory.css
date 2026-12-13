@@ -1,5 +1,4 @@
-.inventory-page,
-.inventory-setup {
+.inventory-page {
   min-height: 0;
   flex: 1;
   border: 1px solid var(--line);
@@ -280,40 +279,6 @@
   color: var(--muted);
   font-size: 12px;
   text-align: center;
-}
-
-.inventory-setup {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 30px;
-  color: var(--muted);
-  text-align: center;
-}
-
-.inventory-setup > svg {
-  color: var(--red);
-}
-
-.inventory-setup h2 {
-  margin: 12px 0 4px;
-  color: var(--ink);
-  font-size: 18px;
-}
-
-.inventory-setup p {
-  margin: 0;
-  font-size: 12px;
-}
-
-.inventory-setup code {
-  margin-top: 12px;
-  padding: 7px 10px;
-  border-radius: 7px;
-  color: var(--red);
-  background: #f3eeef;
-  font-size: 12px;
 }
 
 .item-modal {

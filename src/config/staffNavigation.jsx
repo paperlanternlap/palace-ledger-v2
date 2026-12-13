@@ -18,8 +18,8 @@ export const STAFF_NAV_GROUPS = [
     items: [
       { id: "dashboard", label: "ภาพรวม", title: "ภาพรวมงาน", icon: Home },
       { id: "rp-queue", label: "ตรวจผลงาน", title: "คิวตรวจผลงาน", icon: ScrollText },
-      { id: "item-requests", label: "คำร้อง", title: "คำร้องใช้ของ", icon: ClipboardList },
-      { id: "acquisition-requests", label: "จัดหาของ", title: "คำร้องจัดหาของ", icon: ShoppingBasket },
+      { id: "item-requests", label: "ขอใช้ของ", title: "คำร้องขอใช้ของ", icon: ClipboardList },
+      { id: "acquisition-requests", label: "ขอซื้อของ", title: "คำร้องขอซื้อของ", icon: ShoppingBasket },
       { id: "exploration-missions", label: "ภารกิจ", title: "ภารกิจสำรวจ", icon: Compass },
     ],
   },

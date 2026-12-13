@@ -1,3 +1,4 @@
+import { staffErrorText } from "../../utils/staffError";
 import { useEffect, useRef, useState } from "react";
 import { PackagePlus, Plus, Settings2, Trash2, X } from "lucide-react";
 import {
@@ -390,7 +391,7 @@ export function ItemFormModal({ item, items, onClose, onSaved }) {
     });
     setSubmitting(false);
     if (saveError) {
-      setError(saveError.code === "23505" ? "มีไอเท็มชื่อนี้อยู่แล้ว" : saveError.message || "บันทึกไม่สำเร็จ");
+      setError(saveError.code === "23505" ? "มีไอเท็มชื่อนี้อยู่แล้ว" : staffErrorText(saveError, "บันทึกไม่สำเร็จ"));
       return;
     }
     onSaved();

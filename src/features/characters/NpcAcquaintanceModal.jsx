@@ -1,3 +1,4 @@
+import { staffErrorText } from "../../utils/staffError";
 import { useEffect, useMemo, useState } from "react";
 import { UserRoundCheck, X } from "lucide-react";
 import {
@@ -44,7 +45,7 @@ export function NpcAcquaintanceModal({ character, acquaintances, onClose, onSave
     });
     setSubmitting(false);
     if (saveError) {
-      setError(saveError.message || "บันทึกการรู้จัก NPC ไม่สำเร็จ");
+      setError(staffErrorText(saveError, "บันทึกการรู้จัก NPC ไม่สำเร็จ"));
       return;
     }
     onSaved();

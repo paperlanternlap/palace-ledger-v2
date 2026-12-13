@@ -1,3 +1,4 @@
+import { staffErrorText } from "../../utils/staffError";
 import { useEffect, useRef, useState } from "react";
 import { Check, CheckCircle2, Circle, ClipboardList, Clock, ExternalLink, EyeOff, RotateCcw, Send, X } from "lucide-react";
 import { getItemGmNote } from "../inventory/inventoryService";
@@ -45,7 +46,7 @@ function useAction() {
     setError("");
     try {
       const result = await action();
-      if (result?.error) setError(result.error.message || "บันทึกไม่สำเร็จ");
+      if (result?.error) setError(staffErrorText(result.error, "บันทึกไม่สำเร็จ"));
       else await onDone?.();
     } catch {
       setError("เชื่อมต่อไม่ได้ ลองอีกครั้ง");

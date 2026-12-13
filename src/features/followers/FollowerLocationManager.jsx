@@ -1,3 +1,4 @@
+import { staffErrorText } from "../../utils/staffError";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { MapPin, Plus, Save, Search } from "lucide-react";
 import { LocationDropTable } from "./LocationDropTable";
@@ -233,7 +234,7 @@ export function FollowerLocationManager() {
       setError(
         result.error.code === "23505"
           ? "จุดบนแผนที่นี้มีสถานที่อื่นใช้อยู่แล้ว"
-          : result.error.message || "บันทึกสถานที่ไม่สำเร็จ",
+          : staffErrorText(result.error, "บันทึกสถานที่ไม่สำเร็จ"),
       );
       return;
     }
@@ -247,7 +248,7 @@ export function FollowerLocationManager() {
     const partialError = noteResult.error || accessResult.error;
     if (partialError) {
       setSaving(false);
-      setError(`บันทึกสถานที่แล้ว แต่${noteResult.error ? "โน้ตทีมงาน" : "รายชื่อคนที่รู้ทางลับ"}ยังไม่เข้า กดบันทึกอีกครั้ง (${partialError.message})`);
+      setError(`บันทึกสถานที่แล้ว แต่${noteResult.error ? "โน้ตทีมงาน" : "รายชื่อคนที่รู้ทางลับ"}ยังไม่เข้า กดบันทึกอีกครั้ง`);
       return;
     }
     await loadLocations(id);
@@ -333,7 +334,7 @@ export function FollowerLocationManager() {
                   </em>
                 </button>
               ))
-            ) : (
+            ) : loadError ? null : (
               <div className="mission-empty location-empty">
                 <MapPin size={24} />
                 <strong>ไม่พบสถานที่</strong>

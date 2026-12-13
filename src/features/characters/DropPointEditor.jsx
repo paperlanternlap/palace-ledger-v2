@@ -1,3 +1,4 @@
+import { staffErrorText } from "../../utils/staffError";
 import { useState } from "react";
 import { supabase } from "../../supabase";
 
@@ -12,9 +13,7 @@ export function DropPointEditor({ character }) {
   async function load() {
     const { data, error: loadError } = await supabase.rpc("get_character_drop_points", { p_character_id: character.id });
     if (loadError) {
-      setError(loadError.message?.includes("get_character_drop_points")
-        ? "ยังไม่ได้รัน public/setup/secret-drop-points.sql"
-        : loadError.message);
+      setError(staffErrorText(loadError, "โหลดจุดส่งของไม่สำเร็จ"));
       return;
     }
     setPoints(data || []);
@@ -38,7 +37,7 @@ export function DropPointEditor({ character }) {
     });
     setBusy("");
     if (saveError) {
-      setError(saveError.message || "บันทึกไม่สำเร็จ");
+      setError(staffErrorText(saveError, "บันทึกไม่สำเร็จ"));
       return;
     }
     await load();

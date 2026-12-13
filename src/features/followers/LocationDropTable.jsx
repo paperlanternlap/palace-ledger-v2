@@ -1,3 +1,4 @@
+import { staffErrorText } from "../../utils/staffError";
 import { useEffect, useState } from "react";
 import { Plus, Save, Trash2 } from "lucide-react";
 import {
@@ -13,9 +14,8 @@ const blankRow = { roll_min: "", roll_max: "", item_id: "", quantity: 1, news: "
 function dropError(error) {
   const message = error?.message || "";
   if (message.includes("overlaps")) return "ช่วงเลขทับกับแถวอื่น";
-  if (message.includes("exploration_drops")) return "ยังไม่ได้รัน exploration-drops.sql";
-  if (message.includes("check")) return "เลขต้องอยู่ระหว่าง 1–100 และเลขเริ่มต้องไม่มากกว่าเลขจบ";
-  return "บันทึกไม่สำเร็จ";
+  if (error?.code === "23514") return "เลขต้องอยู่ระหว่าง 1–100 และเลขเริ่มต้องไม่มากกว่าเลขจบ";
+  return staffErrorText(error, "ทำรายการไม่สำเร็จ");
 }
 
 export function LocationDropTable({ locationId }) {

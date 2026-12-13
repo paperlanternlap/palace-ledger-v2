@@ -1,3 +1,4 @@
+import { staffErrorText } from "../../utils/staffError";
 import { useState } from "react";
 import { Check, CheckCircle2, Compass, Plus } from "lucide-react";
 import { BEAT_KINDS, isBeatOpen } from "../story/storyService";
@@ -149,7 +150,7 @@ function ResolveForm({ mission, missions, story, drops, items, itemError, locati
         return;
       }
       setError(result.error.message?.includes("Insufficient reward stock")
-        ? "ของชิ้นนี้ในคลังเหลือไม่พอ" : result.error.message || "บันทึกไม่สำเร็จ");
+        ? "ของชิ้นนี้ในคลังเหลือไม่พอ" : staffErrorText(result.error, "บันทึกไม่สำเร็จ"));
     } catch {
       setError("เชื่อมต่อไม่ได้ ลองอีกครั้ง");
     } finally {

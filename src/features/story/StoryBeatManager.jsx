@@ -1,8 +1,9 @@
+import { staffErrorText } from "../../utils/staffError";
+import { LoadError } from "../../components/ui/LoadError";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Plus, Save, Search, Trash2 } from "lucide-react";
 import { SplitWorkspace } from "../../components/layout/SplitWorkspace";
 import { useDetailView } from "../../components/layout/useDetailView";
-import setupSQL from "../../../supabase/migrations/20261209000000_story_beats.sql?raw";
 import {
   BEAT_KINDS,
   OUTCOMES,
@@ -64,7 +65,6 @@ export function StoryBeatManager() {
   const view = useDetailView();
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
-  const [missingSchema, setMissingSchema] = useState(false);
   const [search, setSearch] = useState("");
   const [selectedId, setSelectedId] = useState(null);
   const [meters, setMeters] = useState(null);
@@ -76,11 +76,9 @@ export function StoryBeatManager() {
   const load = useCallback(async () => {
     const result = await getStoryWorkspace();
     if (result.error) {
-      setMissingSchema(result.missingSchema);
-      setError(result.missingSchema ? "" : result.error.message);
+      setError(staffErrorText(result.error, "โหลดเนื้อเรื่องไม่สำเร็จ"));
       return;
     }
-    setMissingSchema(false);
     setError("");
     setData(result);
     setMeters(result.state);
@@ -117,7 +115,7 @@ export function StoryBeatManager() {
     setBusy(true);
     const result = await saveStoryState(meters);
     setBusy(false);
-    if (result.error) return setError(result.error.message);
+    if (result.error) return setError(staffErrorText(result.error, "บันทึกไม่สำเร็จ"));
     setData((current) => ({ ...current, state: result.data }));
     flash("บันทึกสัปดาห์และตัวชี้วัดแล้ว");
   }
@@ -145,7 +143,7 @@ export function StoryBeatManager() {
     setBusy(true);
     const result = await saveStoryBeat(editing === "new" ? null : editing, form);
     setBusy(false);
-    if (result.error) return setError(result.error.message);
+    if (result.error) return setError(staffErrorText(result.error, "บันทึกไม่สำเร็จ"));
     setError("");
     setData((current) => ({
       ...current,
@@ -160,7 +158,7 @@ export function StoryBeatManager() {
   async function handleDeleteBeat(beat) {
     if (!window.confirm("ลบรายการนี้?")) return;
     const result = await deleteStoryBeat(beat.id);
-    if (result.error) return setError(result.error.message);
+    if (result.error) return setError(staffErrorText(result.error, "บันทึกไม่สำเร็จ"));
     setData((current) => ({ ...current, beats: current.beats.filter((entry) => entry.id !== beat.id) }));
     setEditing(null);
   }
@@ -168,7 +166,7 @@ export function StoryBeatManager() {
   async function handleRoomBlur(room, field, value) {
     if (room[field] === value) return;
     const result = await saveNewsRoom(room.level, { [field]: value });
-    if (result.error) return setError(result.error.message);
+    if (result.error) return setError(staffErrorText(result.error, "บันทึกไม่สำเร็จ"));
     setData((current) => ({
       ...current,
       rooms: current.rooms.map((entry) => (entry.level === room.level ? { ...entry, [field]: value } : entry)),
@@ -176,22 +174,11 @@ export function StoryBeatManager() {
     flash("บันทึกห้องข่าวแล้ว");
   }
 
-  if (missingSchema) {
-    return (
-      <section className="story-admin">
-        <div className="story-setup">
-          <strong>ยังไม่ได้ติดตั้งตารางเนื้อเรื่อง</strong>
-          <p>คัดลอก SQL นี้ไปรันใน Supabase SQL Editor หนึ่งครั้ง แล้วกดโหลดใหม่</p>
-          <div>
-            <button type="button" onClick={() => navigator.clipboard.writeText(setupSQL)}>คัดลอก SQL</button>
-            <button type="button" onClick={load}>โหลดใหม่</button>
-          </div>
-        </div>
-      </section>
-    );
+  if (!data) {
+    return error
+      ? <LoadError message={error} onRetry={load} />
+      : <div className="request-empty">กำลังโหลดเนื้อเรื่อง...</div>;
   }
-
-  if (!data) return <div className="request-empty">{error || "กำลังโหลดเนื้อเรื่อง..."}</div>;
 
   return (
     <section className="story-admin">

@@ -107,7 +107,7 @@ export function FollowerMissionQueue({ focus, onWorkChanged }) {
         {error && <p className="mission-roll-error" role="alert">{error}</p>}
         <div className="mission-list">
           {loading && <p>กำลังโหลดภารกิจ...</p>}
-          {!loading && !visible.length && (
+          {!loading && !visible.length && !(error && !missions.length) && (
             <div className="mission-empty">
               <CheckCircle2 size={25} />
               <strong>{filter === "exploring" ? "ไม่มีภารกิจค้าง" : "ยังไม่มีรายการ"}</strong>

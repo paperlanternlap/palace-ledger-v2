@@ -7,8 +7,7 @@
 }
 
 .queue-directory,
-.review-panel,
-.queue-setup {
+.review-panel {
   min-height: 0;
   border: 1px solid var(--line);
   border-radius: 14px;
@@ -328,8 +327,7 @@
 .review-revision { color: #826232; border-color: #d2cccd; background: #ffffff; }
 .review-approve { color: white; border-color: #60734c; background: #60734c; }
 
-.queue-empty,
-.queue-setup {
+.queue-empty {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -353,42 +351,6 @@
   color: var(--muted);
   font-size: 12px;
   text-align: center;
-}
-
-.queue-setup {
-  flex: 1;
-  padding: 30px;
-}
-
-.setup-icon {
-  width: 58px;
-  height: 58px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  color: #976632;
-  background: #f2edee;
-}
-
-.queue-setup h2 {
-  margin: 14px 0 5px;
-  color: var(--ink);
-  font-size: 18px;
-}
-
-.queue-setup p {
-  max-width: 520px;
-  margin: 0;
-  font-size: 12px;
-}
-
-.queue-setup code {
-  margin-top: 14px;
-  padding: 7px 10px;
-  border-radius: 7px;
-  color: var(--red);
-  background: #f3eeef;
-  font-size: 12px;
 }
 
 .submission-modal {

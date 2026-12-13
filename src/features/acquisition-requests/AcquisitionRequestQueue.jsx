@@ -1,7 +1,8 @@
+import { staffErrorText } from "../../utils/staffError";
+import { LoadError } from "../../components/ui/LoadError";
 import { useEffect, useMemo, useState } from "react";
 import {
   Check,
-  ClipboardList,
   Dices,
   PackageCheck,
   RefreshCw,
@@ -37,7 +38,7 @@ function RequestDetail({ request, onChanged }) {
     return (
       <section className="item-request-detail request-empty">
         <ShoppingBasket size={30} />
-        <strong>เลือกคำร้องจัดหา</strong>
+        <strong>เลือกคำร้องขอซื้อ</strong>
         <span>รายละเอียดการเบิก จัดซื้อ และซื้อของจาก NPC จะแสดงที่นี่</span>
       </section>
     );
@@ -65,7 +66,7 @@ function RequestDetail({ request, onChanged }) {
     );
     setBusy(false);
     if (updateError) {
-      setError(updateError.message || "เปลี่ยนสถานะไม่สำเร็จ");
+      setError(staffErrorText(updateError, "เปลี่ยนสถานะไม่สำเร็จ"));
       return;
     }
     onChanged(request.id);
@@ -77,7 +78,7 @@ function RequestDetail({ request, onChanged }) {
     const { error: rollError } = await rollAcquisitionRequest(request.id);
     setBusy(false);
     if (rollError) {
-      setError(rollError.message || "ทอยผลไม่สำเร็จ");
+      setError(staffErrorText(rollError, "ทอยผลไม่สำเร็จ"));
       return;
     }
     onChanged(request.id);
@@ -89,7 +90,7 @@ function RequestDetail({ request, onChanged }) {
     const { error: rollError } = await rollNpcPurchaseHiddenResult(request.id);
     setBusy(false);
     if (rollError) {
-      setError(rollError.message || "ทอยผลลับไม่สำเร็จ");
+      setError(staffErrorText(rollError, "ทอยผลลับไม่สำเร็จ"));
       return;
     }
     onChanged(request.id);
@@ -268,17 +269,15 @@ export function AcquisitionRequestQueue({ focus, onWorkChanged }) {
   const [filter, setFilter] = useState("active");
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
-  const [setupRequired, setSetupRequired] = useState(false);
+  const [loadError, setLoadError] = useState("");
 
   async function loadRequests(preferredId) {
     setLoading(true);
     const { data, error } = await getAcquisitionRequests();
     if (error) {
-      setSetupRequired(error.code === "42P01" || error.code === "PGRST205");
-      setRequests([]);
-      setSelected(null);
+      setLoadError(staffErrorText(error, "โหลดคำร้องไม่สำเร็จ"));
     } else {
-      setSetupRequired(false);
+      setLoadError("");
       setRequests(data || []);
       setSelected((current) =>
         data?.find((request) => request.id === (preferredId || current?.id)) || null,
@@ -313,9 +312,9 @@ export function AcquisitionRequestQueue({ focus, onWorkChanged }) {
       <aside className="item-request-directory">
         <div className="item-request-tools">
           <div className="request-directory-heading">
-            <div><h2>คำร้องจัดหาไอเท็ม</h2><span>{filtered.length} รายการ</span></div>
+            <div><h2>คำร้องขอซื้อของ</h2><span>{filtered.length} รายการ</span></div>
             <button type="button" disabled={loading} onClick={() => loadRequests()}>
-              <RefreshCw size={13} /> รีเฟรช
+              <RefreshCw size={13} /> โหลดใหม่
             </button>
           </div>
           <div className="search-box">
@@ -337,16 +336,13 @@ export function AcquisitionRequestQueue({ focus, onWorkChanged }) {
             </select>
           </label>
         </div>
-        {setupRequired ? (
-          <div className="request-setup-inline">
-            <ClipboardList size={25} />
-            <strong>ยังไม่ได้ติดตั้งระบบคำร้องจัดหา</strong>
-            <code>20260814000000_add_item_acquisition_workflow.sql</code>
-          </div>
+        {loadError ? (
+          <LoadError message={loadError} onRetry={loadRequests} />
         ) : loading ? (
           <p className="request-message">กำลังโหลดคำร้อง...</p>
         ) : (
           <>
+            {!pages.pageItems.length && <p className="request-message">ไม่มีคำร้องในรายการนี้</p>}
             <div className="item-request-list">
               {pages.pageItems.map((request) => (
                 <button
@@ -367,7 +363,7 @@ export function AcquisitionRequestQueue({ focus, onWorkChanged }) {
                 </button>
               ))}
             </div>
-            <ListPagination currentPage={pages.currentPage} totalPages={pages.totalPages} onPageChange={pages.setPage} label="หน้าคำร้องจัดหา" />
+            <ListPagination currentPage={pages.currentPage} totalPages={pages.totalPages} onPageChange={pages.setPage} label="หน้าคำร้องขอซื้อ" />
           </>
         )}
       </aside>
