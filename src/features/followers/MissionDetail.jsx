@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Check, CheckCircle2, Compass, Plus } from "lucide-react";
 import { BEAT_KINDS, isBeatOpen } from "../story/storyService";
 import { FollowerTraitList } from "./FollowerTraitList";
-import { missionLocationName, nightKindOptions } from "./followerLabels";
+import { missionLocationName, nightBaseChance } from "./followerLabels";
 import {
   cancelFollowerExploration,
   findDropForRoll,
@@ -28,9 +28,8 @@ function formatDate(value) {
 }
 
 function baseChance(mission) {
-  const nightKind = isNight(mission)
-    && nightKindOptions.find((option) => option.value === mission.location?.night_kind);
-  return (nightKind && nightKind.chance) || mission.location?.base_success_percent || 60;
+  const base = mission.location?.base_success_percent || 60;
+  return isNight(mission) ? nightBaseChance(mission.location?.night_kind, base) : base;
 }
 
 /** เนื้อเรื่องของสถานที่ที่ตรงสัปดาห์และช่วงเวลาของภารกิจนี้ แยกคำเตือนทีมงานออกจากสิ่งที่เล่าได้ */

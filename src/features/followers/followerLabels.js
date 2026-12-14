@@ -65,11 +65,16 @@ export const locationConditionLabels = {
   documents: "ที่มีเอกสาร",
 };
 
-// เปอร์เซ็นต์ต้องตรงกับ set_follower_exploration_chance ใน night_exploration.sql
+// ต้องตรงกับ exploration_night_base ใน night_restricted_places.sql
+export function nightBaseChance(nightKind, baseChance = 60) {
+  if (nightKind === "restricted") return Math.max(10, Math.min(40, baseChance - 15));
+  return nightKind === "secret" ? 50 : baseChance;
+}
+
 export const nightKindOptions = [
   { value: "normal", label: "ไปได้ตามปกติ", hint: "กลางคืนใช้โอกาสสำเร็จเท่ากลางวัน" },
-  { value: "restricted", label: "เขตหวงห้าม", chance: 40, hint: "กลางวันไปได้ตามปกติ กลางคืนโอกาสสำเร็จเหลือ 40%" },
-  { value: "secret", label: "แผนที่ลับ", chance: 50, hint: "ไปได้เฉพาะกลางคืน โอกาส 50% และเห็นเฉพาะคนที่เลือกไว้ในแท็บ “คนที่รู้ทางลับ”" },
+  { value: "restricted", label: "เขตหวงห้าม", hint: "กลางวันไปได้ตามปกติ กลางคืนโอกาสสำเร็จลดลง 15 (ต่ำสุด 10% สูงสุด 40%)" },
+  { value: "secret", label: "แผนที่ลับ", hint: "ไปได้เฉพาะกลางคืน โอกาส 50% และเห็นเฉพาะคนที่เลือกไว้ในแท็บ “คนที่รู้ทางลับ”" },
 ];
 
 export const timeOfDayOptions = [
