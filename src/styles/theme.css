@@ -112,17 +112,6 @@
   .item-rule-toggles.three { grid-template-columns: 1fr; }
   .map-location-admin .location-form-grid.three { grid-template-columns: 1fr; }
   .follower-form-grid.four { grid-template-columns: 1fr 1fr; }
-  .sidebar { padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); border: 0; border-top: 1px solid var(--line); box-shadow: 0 -6px 20px rgb(80 25 40 / 8%); }
-  .nav-list, .nav-group { flex-direction: row; gap: 4px; }
-  .nav-list { overflow: auto hidden; }
-  .nav-group-label { display: none; }
-  .nav-item { position: relative; min-height: 54px; font-size: 12px; }
-  .nav-item span { line-height: 1.7; }
-  .nav-item.active, .nav-item.active:not(:disabled):hover { box-shadow: none; }
-  .nav-item small { position: absolute; top: 2px; right: 8px; display: block; min-width: 18px; padding: 0 5px; font-size: 12px; }
-  .sidebar-foot { padding: 0; }
-  .sidebar-staff { display: none; }
-  .sidebar-foot button { background: transparent; }
 }
 
 .catalog-item .catalog-commerce em { font-size: 12px; }

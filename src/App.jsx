@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { MobileNav } from "./components/layout/MobileNav";
 import { Sidebar } from "./components/layout/Sidebar";
 import { StaffPageContent } from "./components/layout/StaffPageContent";
 import { StaffGate } from "./features/auth/StaffGate";
@@ -164,19 +165,22 @@ function StaffApp({ staff, user }) {
     [characters, roleFilter],
   );
 
+  const navProps = {
+    activePage,
+    onNavigate: (page) => openPage(page),
+    staffName: staff.display_name?.trim() || user.email || "ทีมงาน",
+    loggingOut,
+    workCounts,
+    onSignOut: async () => {
+      setLoggingOut(true);
+      await signOut();
+    },
+  };
+
   return (
     <div className="app-shell h-screen min-h-0 overflow-hidden">
-      <Sidebar
-        activePage={activePage}
-        onNavigate={(page) => openPage(page)}
-        staffName={staff.display_name?.trim() || user.email || "ทีมงาน"}
-        loggingOut={loggingOut}
-        workCounts={workCounts}
-        onSignOut={async () => {
-          setLoggingOut(true);
-          await signOut();
-        }}
-      />
+      <Sidebar {...navProps} />
+      <MobileNav {...navProps} />
 
       <main className="main-content flex h-screen min-h-0 flex-col overflow-hidden">
         <header className="page-header flex h-9 shrink-0 items-center justify-between">
