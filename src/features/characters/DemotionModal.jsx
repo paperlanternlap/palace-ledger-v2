@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
 import { X } from "lucide-react";
+import { MoveResidenceField } from "./ResidenceSelect";
 import { getPreviousPosition } from "./characterService";
 
 export function DemotionModal({ character, submitting, onClose, onSubmit }) {
   const [previousPosition, setPreviousPosition] = useState("");
   const [note, setNote] = useState("");
+  const [palace, setPalace] = useState("");
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -27,11 +29,12 @@ export function DemotionModal({ character, submitting, onClose, onSubmit }) {
         ) : previousPosition ? (
           <form onSubmit={(event) => {
             event.preventDefault();
-            onSubmit({ note: note.trim() });
+            onSubmit({ note: note.trim(), palace });
           }}>
             <div className="demotion-route">
               <strong>{character.position}</strong><span>ลดเป็น</span><strong>{previousPosition}</strong>
             </div>
+            <MoveResidenceField character={character} position={previousPosition} value={palace} onChange={setPalace} />
             <label>
               เหตุผล
               <textarea rows="3" required value={note} onChange={(event) => setNote(event.target.value)} />

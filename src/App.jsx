@@ -8,6 +8,7 @@ import { GrantItemModal } from "./features/characters/GrantItemModal";
 import { CreateCharacterModal } from "./features/characters/CreateCharacterModal";
 import { DemotionModal } from "./features/characters/DemotionModal";
 import { PromotionModal } from "./features/characters/PromotionModal";
+import { staffErrorText } from "./utils/staffError";
 import { SpecialAppointmentModal } from "./features/characters/SpecialAppointmentModal";
 import { NpcAcquaintanceModal } from "./features/characters/NpcAcquaintanceModal";
 import {
@@ -236,6 +237,7 @@ function StaffApp({ staff, user }) {
               onSpecialAppointment: () => setShowSpecialAppointment(true),
               onManageNpcAcquaintances: () => setShowNpcAcquaintance(true),
               onConditionsSaved: () => selectCharacter(selectedCharacter),
+              onResidenceSaved: () => loadCharacters(selectedCharacter.id),
             },
           }}
         />
@@ -290,11 +292,12 @@ function StaffApp({ staff, user }) {
           character={selectedCharacter}
           submitting={submitting}
           onClose={() => setShowDemotion(false)}
-          onSubmit={async ({ note }) => {
+          onSubmit={async ({ note, palace }) => {
             setSubmitting(true);
             const { error } = await demoteCharacter({
               characterId: selectedCharacter.id,
               note,
+              palace,
             });
             setSubmitting(false);
             if (error) {
@@ -302,7 +305,7 @@ function StaffApp({ staff, user }) {
                 type: "error",
                 message: error.message?.includes("No lower rank")
                   ? "ท่านอยู่ตำแหน่งต่ำสุดแล้ว"
-                  : "ลดขั้นไม่สำเร็จ",
+                  : staffErrorText(error, "ลดขั้นไม่สำเร็จ"),
               });
               return;
             }
@@ -321,11 +324,12 @@ function StaffApp({ staff, user }) {
           character={selectedCharacter}
           submitting={submitting}
           onClose={() => setShowPromotion(false)}
-          onSubmit={async ({ note }) => {
+          onSubmit={async ({ note, palace }) => {
             setSubmitting(true);
             const { data, error } = await promoteCharacter({
               characterId: selectedCharacter.id,
               note,
+              palace,
             });
             setSubmitting(false);
             if (error) {
@@ -339,7 +343,7 @@ function StaffApp({ staff, user }) {
                     ? "ตำแหน่งนี้เต็มแล้ว"
                     : error.message?.includes("No higher rank")
                       ? "ตำแหน่งนี้ไม่สามารถเลื่อนขั้นได้อีก"
-                      : "เลื่อนขั้นไม่สำเร็จ",
+                      : staffErrorText(error, "เลื่อนขั้นไม่สำเร็จ"),
               });
               return;
             }
@@ -364,7 +368,7 @@ function StaffApp({ staff, user }) {
             });
             setSubmitting(false);
             if (error) {
-              setNotice({ type: "error", message: "บันทึกการแต่งตั้งพิเศษไม่สำเร็จ" });
+              setNotice({ type: "error", message: staffErrorText(error, "บันทึกการแต่งตั้งพิเศษไม่สำเร็จ") });
               return;
             }
             setShowSpecialAppointment(false);

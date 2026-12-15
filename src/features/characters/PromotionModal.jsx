@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { getNextPosition } from "./characterService";
+import { MoveResidenceField } from "./ResidenceSelect";
 import { formatNumber } from "./utils";
 
 export function PromotionModal({ character, submitting, onClose, onSubmit }) {
   const [requirement, setRequirement] = useState(null);
   const [note, setNote] = useState("");
+  const [palace, setPalace] = useState("");
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -33,7 +35,7 @@ export function PromotionModal({ character, submitting, onClose, onSubmit }) {
         ) : requirement ? (
           <form onSubmit={(event) => {
             event.preventDefault();
-            onSubmit({ note: note.trim() });
+            onSubmit({ note: note.trim(), palace });
           }}>
             <div className="promotion-confirm-route">
               <strong>{character.position}</strong>
@@ -57,6 +59,7 @@ export function PromotionModal({ character, submitting, onClose, onSubmit }) {
                 {character.promotion_lock_reason ? ` · ${character.promotion_lock_reason}` : ""}
               </p>
             )}
+            <MoveResidenceField character={character} position={requirement.next_position} value={palace} onChange={setPalace} />
             <label>
               เหตุผลหรือที่มา
               <textarea rows="3" required value={note} onChange={(event) => setNote(event.target.value)} />

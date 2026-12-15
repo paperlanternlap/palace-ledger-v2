@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { X } from "lucide-react";
+import { MoveResidenceField } from "./ResidenceSelect";
 import {
   CHARACTER_ROLE_OPTIONS,
   POSITION_OPTIONS_BY_ROLE,
@@ -10,6 +11,7 @@ export function SpecialAppointmentModal({ character, submitting, onClose, onSubm
   const [role, setRole] = useState(character.role || "");
   const [position, setPosition] = useState(character.position || "");
   const [note, setNote] = useState("");
+  const [palace, setPalace] = useState("");
   const [restoreNormalPromotion, setRestoreNormalPromotion] = useState(false);
   const positions = useMemo(() => POSITION_OPTIONS_BY_ROLE[role] || [], [role]);
 
@@ -22,7 +24,7 @@ export function SpecialAppointmentModal({ character, submitting, onClose, onSubm
         <p className="modal-description">ใช้สำหรับการเปลี่ยนบทบาท ข้ามสายตำแหน่ง หรือบทลงโทษพิเศษจากฮ่องเต้</p>
         <form onSubmit={(event) => {
           event.preventDefault();
-          onSubmit({ action, role, position, note: note.trim(), restoreNormalPromotion });
+          onSubmit({ action, role, position, note: note.trim(), restoreNormalPromotion, palace });
         }}>
           <div className="operation-toggle">
             <button type="button" className={action === "appointment" ? "active" : ""} onClick={() => setAction("appointment")}>
@@ -74,6 +76,7 @@ export function SpecialAppointmentModal({ character, submitting, onClose, onSubm
               คืนสิทธิ์เลื่อนขั้นด้วยโปรดปราน
             </label>
           )}
+          <MoveResidenceField character={character} position={position} value={palace} onChange={setPalace} />
           <label>
             เหตุผลหรือรายละเอียดพระราชโองการ
             <textarea rows="3" required value={note} onChange={(event) => setNote(event.target.value)} />

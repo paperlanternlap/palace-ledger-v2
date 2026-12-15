@@ -118,6 +118,7 @@ export function CharacterDetail({
   npcAcquaintances = [],
   onManageNpcAcquaintances,
   onConditionsSaved,
+  onResidenceSaved,
 }) {
   if (!character) {
     return (
@@ -158,7 +159,7 @@ export function CharacterDetail({
             <span className="inline-flex items-baseline gap-1">
               ตำแหน่ง: <strong>{character.position || "—"}</strong>
             </span>
-            <ResidenceEditor key={character.id} character={character} onSaved={onConditionsSaved} />
+            <ResidenceEditor key={character.id} character={character} onSaved={onResidenceSaved} />
             <DropPointEditor key={`drop-${character.id}`} character={character} />
           </div>
         </div>

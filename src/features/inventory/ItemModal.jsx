@@ -243,6 +243,7 @@ function EffectFold({ form, set, itemNames }) {
         <Toggle checked={form.requiresTarget} onChange={(value) => set("requiresTarget", value)} title="ต้องเลือกเป้าหมาย" />
         <Toggle checked={form.requiresRoll} onChange={(value) => set("requiresRoll", value)} title="ต้องทอยตอนใช้" />
         <Toggle checked={form.requiresAccess} onChange={(value) => set("requiresAccess", value)} title="ต้องบอกทางเข้าถึงตัว" />
+        <Toggle checked={form.reusable} onChange={(value) => set("reusable", value)} title="ใช้ซ้ำได้ คืนเมื่อปิดคำร้อง" />
       </div>
       <label>
         ผลที่เป้าหมายเลือกได้

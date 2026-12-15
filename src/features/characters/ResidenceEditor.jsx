@@ -1,8 +1,9 @@
 import { staffErrorText } from "../../utils/staffError";
 import { useState } from "react";
 import { supabase } from "../../supabase";
+import { ResidenceSelect } from "./ResidenceSelect";
 
-// ตำหนัก: ตั้งชื่อตำหนักเอง หรือผูกกับเจ้านาย (นับตำหนักของเจ้านาย) · ใช้ตัดสินว่าโอนของลับต้องทอยข่าวลือไหม
+// ตำหนัก: เลือกจากรายชื่อ (หรือพิมพ์เอง) หรือผูกกับเจ้านาย (นับตำหนักของเจ้านาย) · ใช้ตัดสินว่าโอนของลับต้องทอยข่าวลือไหม
 export function ResidenceEditor({ character, onSaved }) {
   const [open, setOpen] = useState(false);
   const [palace, setPalace] = useState("");
@@ -54,8 +55,8 @@ export function ResidenceEditor({ character, onSaved }) {
   return (
     <span className="residence-editor">
       <label>
-        ชื่อตำหนัก
-        <input value={palace} placeholder="เช่น ตำหนักฉู่ซิ่ว" onChange={(event) => setPalace(event.target.value)} />
+        ตำหนัก
+        <ResidenceSelect characterId={character.id} position={character.position} value={palace} onChange={setPalace} keepLabel="ยังไม่ระบุ" allowCustom />
       </label>
       <label>
         รับใช้ (ถ้าเลือก จะนับตำหนักของเจ้านาย)

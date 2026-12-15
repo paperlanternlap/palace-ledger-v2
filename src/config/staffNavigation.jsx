@@ -5,6 +5,7 @@ import {
   Gift,
   Handshake,
   Home,
+  LifeBuoy,
   MapPin,
   ScrollText,
   ShoppingBasket,
@@ -32,6 +33,7 @@ export const STAFF_NAV_GROUPS = [
       { id: "npc-relationships", label: "NPC", title: "ความสัมพันธ์กับ NPC ผู้ขาย", icon: Handshake },
       { id: "exploration-map", label: "แผนที่", title: "แผนที่และพื้นที่สำรวจ", icon: MapPin },
       { id: "story", label: "เนื้อเรื่อง", title: "เนื้อเรื่องและบทแนะนำ", icon: BookOpen },
+      { id: "guide", label: "คู่มือ", title: "คู่มือผู้เล่น", icon: LifeBuoy },
     ],
   },
 ];

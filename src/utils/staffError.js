@@ -14,6 +14,8 @@ const KNOWN_MESSAGES = [
   [/follower already has an owner/i, "ผู้ติดตามคนนี้มีเจ้าของแล้ว"],
   [/follower is (currently|already) on a mission/i, "ผู้ติดตามคนนี้กำลังออกภารกิจ"],
   [/follower (is )?not available/i, "ผู้ติดตามคนนี้ยังรับไม่ได้ในตอนนี้"],
+  [/residence is full/i, "ตำหนักนี้เต็มแล้ว เลือกหลังอื่น"],
+  [/rank slots are full/i, "ตำแหน่งนี้เต็มแล้ว"],
   [/rank not allowed/i, "ตำแหน่งของตัวละครยังใช้ของชิ้นนี้ไม่ได้"],
   [/target character is required/i, "เลือกตัวละครเป้าหมายก่อน"],
   [/(note|reason).*required/i, "เขียนเหตุผลก่อน"],

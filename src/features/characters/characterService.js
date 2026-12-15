@@ -161,17 +161,19 @@ export function getNextPosition(position) {
     .maybeSingle();
 }
 
-export function demoteCharacter({ characterId, note }) {
+export function demoteCharacter({ characterId, note, palace }) {
   return supabase.rpc("demote_character", {
     p_character_id: characterId,
     p_note: note,
+    ...(palace ? { p_palace: palace } : {}),
   });
 }
 
-export function promoteCharacter({ characterId, note }) {
+export function promoteCharacter({ characterId, note, palace }) {
   return supabase.rpc("promote_character_staff", {
     p_character_id: characterId,
     p_note: note,
+    ...(palace ? { p_palace: palace } : {}),
   });
 }
 
@@ -182,6 +184,7 @@ export function specialAppointCharacter({
   action,
   note,
   restoreNormalPromotion,
+  palace,
 }) {
   return supabase.rpc("special_appoint_character", {
     p_character_id: characterId,
@@ -190,5 +193,6 @@ export function specialAppointCharacter({
     p_action: action,
     p_note: note,
     p_restore_normal_promotion: restoreNormalPromotion,
+    ...(palace ? { p_palace: palace } : {}),
   });
 }

@@ -42,6 +42,10 @@ const StoryBeatManager = lazyNamed(
   () => import("../../features/story/StoryBeatManager"),
   "StoryBeatManager",
 );
+const GuideManager = lazyNamed(
+  () => import("../../features/guide/GuideManager"),
+  "GuideManager",
+);
 const NpcRelationshipManager = lazyNamed(
   () => import("../../features/npc/NpcRelationshipManager"),
   "NpcRelationshipManager",
@@ -92,6 +96,9 @@ export function StaffPageContent({ activePage, focus, work, onOpenWork, characte
       break;
     case "story":
       content = <StoryBeatManager />;
+      break;
+    case "guide":
+      content = <GuideManager />;
       break;
     case "npc-relationships":
       content = <NpcRelationshipManager />;

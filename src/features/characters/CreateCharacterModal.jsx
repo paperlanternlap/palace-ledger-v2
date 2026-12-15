@@ -2,6 +2,7 @@ import { staffErrorText } from "../../utils/staffError";
 import { useState } from "react";
 import { UserPlus, X } from "lucide-react";
 import { createCharacter } from "./characterService";
+import { ResidenceSelect } from "./ResidenceSelect";
 import {
   CHARACTER_ROLE_OPTIONS,
   POSITION_OPTIONS_BY_ROLE,
@@ -140,10 +141,12 @@ export function CreateCharacterModal({ onClose, onCreated }) {
             </label>
             <label>
               ตำหนัก
-              <input
+              <ResidenceSelect
+                position={values.position}
                 value={values.palace}
-                placeholder="ถ้ามี"
-                onChange={(event) => update("palace", event.target.value)}
+                onChange={(palace) => update("palace", palace)}
+                keepLabel="ยังไม่ระบุ"
+                allowCustom
               />
             </label>
             <label className="full">
