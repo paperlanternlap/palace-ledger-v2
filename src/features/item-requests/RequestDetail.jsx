@@ -2,8 +2,10 @@ import { staffErrorText } from "../../utils/staffError";
 import { useEffect, useRef, useState } from "react";
 import { Check, CheckCircle2, Circle, ClipboardList, Clock, ExternalLink, EyeOff, RotateCcw, Send, X } from "lucide-react";
 import { getItemGmNote } from "../inventory/inventoryService";
-import { getRequestFlow, groupTasks, hasOtherTarget, isResubmitted, taskText, usageNote } from "./itemRequestFlow";
+import { baseChance, chanceOnApprove, getRequestFlow, groupTasks, hasOtherTarget, isResubmitted, taskText, usageNote } from "./itemRequestFlow";
+import { currentGameDay, findTargetDefenses, targetMustRoll } from "./targetDefense";
 import {
+  getTargetDefenseData,
   reviewItemUseRequest,
   sendItemTargetNotice,
   setBypassTaster,
@@ -26,13 +28,6 @@ const fateLabels = {
   exile: "ป่วยซมจนถูกส่งออกจากวัง",
   survive: "ป่วยหนักแต่รอด ไม่รับผลถาวร",
 };
-const chanceModifiers = [
-  { label: "เข้าถึงดี", value: 10 },
-  { label: "เข้าถึงดีมาก", value: 15 },
-  { label: "เป้าหมายป้องกันบ้าง", value: -10 },
-  { label: "เป้าหมายป้องกันแน่น", value: -20 },
-];
-
 const formatTime = (value) =>
   new Date(value).toLocaleString("th-TH", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
@@ -80,12 +75,29 @@ function PlayerMessage({ value, onChange, placeholder }) {
 function ReviewStep({ request, note, setNote, onChanged }) {
   const { busy, error, setError, run } = useAction();
   // ข้อตรวจทั่วไประบบเช็กหรือเห็นอยู่ในรายละเอียดแล้ว แสดงเฉพาะข้อของไอเท็มชิ้นนี้
-  const checks = groupTasks(request).checks.filter((task) => task.task_type !== "validation");
+  const checks = groupTasks(request).checks.filter((task) => task.task_type !== "validation"
+    && !(targetMustRoll(request) && task.label.startsWith("ตรวจการป้องกันของเป้าหมาย")));
   const revising = request.status === "revision";
   const resubmitted = isResubmitted(request);
+  const chance = chanceOnApprove(request);
+
+  // อนุมัติแล้วส่งให้ทอยต่อเลย ถ้าขั้นหลังพลาด คำร้องจะค้างที่ขั้นทอยให้กดส่งใหม่ได้
+  function approve() {
+    let sent = false;
+    run(async () => {
+      const result = await reviewItemUseRequest(request.id, "action_pending", note.trim());
+      if (result.error || chance == null) return result;
+      sent = await setItemUseRoll(request.id, chance).then(({ error: rollError }) => !rollError, () => false);
+      return result;
+    }, () => onChanged(chance == null
+      ? "อนุมัติแล้ว ทำขั้นต่อไปได้เลย"
+      : sent
+        ? `อนุมัติแล้ว รอผู้เล่นทอย โอกาสสำเร็จ ${chance}%`
+        : "อนุมัติแล้ว แต่ยังส่งให้ทอยไม่สำเร็จ กดให้ผู้เล่นทอยอีกครั้ง"));
+  }
 
   function decide(status, message) {
-    if (status !== "action_pending" && !note.trim()) {
+    if (!note.trim()) {
       setError("เขียนเหตุผลให้ผู้เล่นก่อน");
       return;
     }
@@ -94,7 +106,7 @@ function ReviewStep({ request, note, setNote, onChanged }) {
 
   return (
     <StepCard error={error} title={revising ? "ส่งกลับให้ผู้เล่นแก้แล้ว" : resubmitted ? "ผู้เล่นแก้แล้ว อนุมัติไหม" : "อนุมัติคำร้องนี้ไหม"}
-      hint={revising ? "ผู้เล่นกดแก้ไขแล้วส่งใหม่ได้จากหน้าของตัวเอง คำร้องจะกลับมาที่แท็บทีมงานต้องทำ" : resubmitted ? `ครั้งก่อนขอให้แก้: ${request.staff_note}` : ""}>
+      hint={revising ? "ผู้เล่นกดแก้ไขแล้วส่งใหม่ได้จากหน้าของตัวเอง คำร้องจะกลับมาที่แท็บทีมงานต้องทำ" : resubmitted ? `ครั้งก่อนขอให้แก้: ${request.staff_note}` : chance != null && hasOtherTarget(request) ? "ถ้าโรลเข้าถึงเป้าหมายได้จริงก็อนุมัติได้เลย ถ้าเข้าถึงไม่ได้หรืออ่านไม่ชัดให้ส่งกลับ" : ""}>
       {checks.length > 0 && (
         <ul className="request-checks">
           {checks.map((task) => <li key={task.id}>{taskText(task.label)}</li>)}
@@ -108,8 +120,8 @@ function ReviewStep({ request, note, setNote, onChanged }) {
         <button type="button" className="request-revision" disabled={busy} onClick={() => decide("revision", "ส่งกลับให้ผู้เล่นแก้แล้ว")}>
           <RotateCcw size={15} /> ส่งกลับให้แก้
         </button>
-        <button type="button" className="request-approve" disabled={busy} onClick={() => decide("action_pending", "อนุมัติแล้ว ทำขั้นต่อไปได้เลย")}>
-          <Check size={15} /> อนุมัติ
+        <button type="button" className="request-approve" disabled={busy} onClick={approve}>
+          <Check size={15} /> {chance == null ? "อนุมัติ" : `อนุมัติ ให้ทอย ${chance}%`}
         </button>
       </div>
     </StepCard>
@@ -117,13 +129,12 @@ function ReviewStep({ request, note, setNote, onChanged }) {
 }
 
 function RollStep({ request, onChanged }) {
-  const base = request.item?.severity >= 3 ? 45 : 60;
-  const [modifiers, setModifiers] = useState([]);
-  const [percent, setPercent] = useState(request.use_roll_percent || base);
+  const [percent, setPercent] = useState(request.use_roll_percent || baseChance(request));
   const [editing, setEditing] = useState(false);
   const { busy, error, run } = useAction();
+  const sent = request.use_roll_percent != null;
 
-  if (request.use_roll_percent != null && !editing) {
+  if (sent && !editing) {
     return (
       <StepCard waiting title="รอผู้เล่นทอย"
         hint={`${request.requester?.character_name || "ผู้เล่น"} ต้องกดทอยเองในหน้าคำร้องของตัวเอง โอกาสสำเร็จ ${request.use_roll_percent}%`}>
@@ -134,31 +145,22 @@ function RollStep({ request, onChanged }) {
     );
   }
 
-  function toggle(value) {
-    const next = modifiers.includes(value) ? modifiers.filter((entry) => entry !== value) : [...modifiers, value];
-    setModifiers(next);
-    setPercent(Math.min(95, Math.max(5, base + next.reduce((sum, entry) => sum + entry, 0))));
-  }
-
   const chance = Number(percent);
   const valid = Number.isInteger(chance) && chance >= 5 && chance <= 95;
   return (
-    <StepCard error={error} title="ตั้งโอกาสสำเร็จให้ผู้เล่นทอย"
-      hint={`เริ่มที่ ${base}% กดข้อที่ตรงกับสถานการณ์ หรือแก้ตัวเลขเอง`}>
+    <StepCard error={error} title={sent ? "แก้โอกาสสำเร็จ" : "ส่งให้ผู้เล่นทอย"}
+      hint={`ของชิ้นนี้ใช้ ${baseChance(request)}% ตามระดับของของ ปกติไม่ต้องแก้`}>
       <div className="request-chance-row">
-        <div className="request-chance-options">
-          {chanceModifiers.map(({ label, value }) => (
-            <button type="button" key={value} aria-pressed={modifiers.includes(value)} onClick={() => toggle(value)}>
-              {label} {value > 0 ? `+${value}` : `−${-value}`}
-            </button>
-          ))}
-        </div>
-        <label>โอกาส <input type="number" min={5} max={95} value={percent} onChange={(event) => setPercent(event.target.value)} /> %</label>
+        <label>โอกาสสำเร็จ <input type="number" min={5} max={95} value={percent} onChange={(event) => setPercent(event.target.value)} /> %</label>
       </div>
       <div className="item-request-actions">
+        {sent && <button type="button" className="request-revision" disabled={busy} onClick={() => setEditing(false)}>ไม่แก้แล้ว</button>}
         <button type="button" className="request-approve" disabled={busy || !valid}
-          onClick={() => run(() => setItemUseRoll(request.id, chance), () => onChanged("ส่งให้ผู้เล่นทอยแล้ว"))}>
-          <Send size={15} /> ให้ผู้เล่นทอย
+          onClick={() => run(() => setItemUseRoll(request.id, chance), () => {
+            setEditing(false);
+            return onChanged(sent ? "แก้โอกาสแล้ว" : "ส่งให้ผู้เล่นทอยแล้ว");
+          })}>
+          <Send size={15} /> {sent ? "บันทึก" : "ให้ผู้เล่นทอย"}
         </button>
       </div>
     </StepCard>
@@ -313,7 +315,37 @@ function Results({ request }) {
   return rows.length > 0 && <Facts title="ผลที่เกิดขึ้นแล้ว" rows={rows} />;
 }
 
-function GmNote({ itemId }) {
+function TargetDefense({ request }) {
+  const [state, setState] = useState(null);
+  const targetId = request.target.id;
+  const day = request.target_game_day || currentGameDay();
+  useEffect(() => {
+    let active = true;
+    getTargetDefenseData(targetId, day)
+      .catch((error) => ({ error }))
+      .then((result) => { if (active) setState(result); });
+    return () => { active = false; };
+  }, [targetId, day]);
+
+  const name = request.target.character_name;
+  const defenses = state?.data && !state.error ? findTargetDefenses(request, state.data) : [];
+  return (
+    <section className="request-defense">
+      <h3>{name} มีอะไรป้องกันได้บ้าง <small>ระบบตรวจจากคลังและผู้ติดตามตอนนี้</small></h3>
+      {!state && <p>กำลังตรวจ…</p>}
+      {state?.error && <p className="request-step-error" role="alert">ตรวจไม่สำเร็จ ลองเปิดคำร้องนี้ใหม่</p>}
+      {state && !state.error && (defenses.length > 0 ? (
+        <ul>
+          {defenses.map((entry) => (
+            <li key={entry.key} className={entry.blocks ? "blocks" : ""}><b>{entry.name}</b><span>{entry.effect}</span></li>
+          ))}
+        </ul>
+      ) : <p>ไม่มีอะไรช่วยเลย ต้องทอยรับมือเองเต็มที่</p>)}
+    </section>
+  );
+}
+
+function GmNote({ itemId, hideDefense }) {
   const [note, setNote] = useState("");
   const [failed, setFailed] = useState(false);
   useEffect(() => {
@@ -321,10 +353,10 @@ function GmNote({ itemId }) {
     getItemGmNote(itemId).then(({ data, error }) => {
       if (!active) return;
       setFailed(Boolean(error));
-      setNote(usageNote(data?.note));
+      setNote(usageNote(data?.note, { hideDefense }));
     });
     return () => { active = false; };
-  }, [itemId]);
+  }, [itemId, hideDefense]);
   if (failed) return <p className="request-step-error">โหลดกติกาของไอเท็มไม่สำเร็จ ลองเปิดคำร้องนี้ใหม่</p>;
   if (!note) return null;
   return (
@@ -392,7 +424,10 @@ export function RequestDetail({ request, message, onChanged }) {
       )}
     </Facts>
   );
-  const gmNote = request.item?.id && <GmNote itemId={request.item.id} />;
+  const gmNote = request.item?.id && <GmNote itemId={request.item.id} hideDefense={targetMustRoll(request)} />;
+  // ตอบแล้วหรือปิดแล้ว ผลจริงอยู่ในหัวข้อผลที่เกิดขึ้นแล้ว
+  const defense = flow.turn !== "closed" && flow.step !== "finish" && request.target_status !== "answered" && targetMustRoll(request)
+    && <TargetDefense key={`${request.id}-${request.target_status}`} request={request} />;
 
   return (
     <section className="item-request-detail" ref={panel}>
@@ -427,6 +462,7 @@ export function RequestDetail({ request, message, onChanged }) {
       </ol>
       {flow.step !== "review" && <><Results request={request} />{step}</>}
       {info}
+      {defense}
       {gmNote}
       {flow.step === "review" && step}
     </section>

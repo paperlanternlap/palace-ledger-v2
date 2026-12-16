@@ -14,6 +14,17 @@ export function hasOtherTarget(request) {
     && request.target.id !== request.requester?.id;
 }
 
+/** โอกาสสำเร็จมาจากระดับของของอย่างเดียว วิธีลงมือในโรลไม่มีผลกับตัวเลข */
+export function baseChance(request) {
+  return (request.item?.severity ?? 0) >= 3 ? 45 : 60;
+}
+
+/** โอกาสที่ต้องส่งให้ผู้เล่นทอยทันทีที่อนุมัติ คืน null ถ้าไม่ต้องทอยหรือตั้งไว้แล้ว */
+export function chanceOnApprove(request) {
+  const next = getRequestFlow({ ...request, status: "action_pending" });
+  return next.step === "roll" && next.turn === "staff" ? baseChance(request) : null;
+}
+
 /** ผู้เล่นแก้แล้วส่งกลับมา: ใบที่รอตรวจแต่มีข้อความจากทีมงานค้างอยู่แล้ว */
 export function isResubmitted(request) {
   return request.status === "submitted" && Boolean(request.staff_note);
@@ -51,7 +62,7 @@ export function getRequestFlow(request, { skipNotice = false, now = Date.now() }
   if (needsRoll && !rolled) {
     return request.use_roll_percent != null
       ? at("roll", "player", "รอผู้เล่นทอย")
-      : at("roll", "staff", "ตั้งโอกาสทอย");
+      : at("roll", "staff", "ส่งให้ทอย");
   }
   if (needsNotice && !skipNotice) {
     if (!noticeStarted) return at("notice", "staff", "แจ้งเป้าหมาย");
@@ -95,11 +106,17 @@ export function taskText(label) {
   return label.replace(BRANCH_LABEL, "").replace("ช่องทาง ผู้ลงมือ", "ช่องทาง NPC ที่เกี่ยวข้อง");
 }
 
-/** ตัดกติกาตอนซื้อและลำดับขั้นที่หน้าจอพาทำอยู่แล้วออก เหลือส่วนที่ใช้ตัดสิน */
-export function usageNote(note) {
+const DEFENSE_LINE = /^\s*(กันอัตโนมัติ|ผู้ติดตามที่ช่วยได้|ของที่กันได้ทั้งหมด|ของที่ลดผล|สิ่งที่ขวางได้)/;
+
+/**
+ * ตัดกติกาตอนซื้อและลำดับขั้นที่หน้าจอพาทำอยู่แล้วออก เหลือส่วนที่ใช้ตัดสิน
+ * hideDefense: หน้าจอแสดงตัวช่วยจริงของเป้าหมายแล้ว ไม่ต้องบอกกติกากันซ้ำ
+ */
+export function usageNote(note, { hideDefense = false } = {}) {
   return (note || "")
     .split(/\r?\n/)
     .filter((line) => !/^\s*(──|ทอยตอนซื้อ|•|[①②③]|ระดับ \d \S+$)/.test(line))
+    .filter((line) => !hideDefense || !DEFENSE_LINE.test(line))
     .join("\n")
     .replace(/\n{2,}/g, "\n")
     .trim();

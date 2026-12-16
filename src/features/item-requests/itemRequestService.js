@@ -10,7 +10,7 @@ export function getItemUseRequests() {
       desired_effect, details, role_url, secrecy_level, item_reserved,
       staff_note, submitted_at, access_method,
       target_status, target_notice, target_choice, target_deadline,
-      bypass_taster, defense_roll, defense_result,
+      bypass_taster, target_game_day, defense_roll, defense_result,
       use_roll_percent, use_roll, use_roll_result,
       fate_required, fate_choice,
       requester:characters!item_use_requests_requester_character_id_fkey (
@@ -31,6 +31,10 @@ export function getItemUseRequests() {
         requires_roll,
         severity,
         food_poison,
+        needle_detects,
+        counter_items,
+        counter_reduce_items,
+        counter_follower_types,
         target_outcomes
       ),
       tasks:item_request_tasks (
@@ -42,6 +46,20 @@ export function getItemUseRequests() {
         completed_at
       )
     `), OPEN_ITEM_REQUEST_STATUSES, 100);
+}
+
+/** ของในคลัง ผู้ติดตาม และการตรวจอาหารของเป้าหมาย ใช้ดูว่ามีอะไรกันได้บ้าง */
+export async function getTargetDefenseData(characterId, gameDay) {
+  const [inventory, followers, guard] = await Promise.all([
+    supabase.from("character_inventory").select("item_name, quantity").eq("character_id", characterId).gt("quantity", 0),
+    supabase.from("follower_master").select("name, follower_type, active, retired_at")
+      .eq("owner_character_id", characterId).is("retired_at", null),
+    supabase.from("character_daily_guards").select("id").eq("character_id", characterId).eq("game_day", gameDay).limit(1),
+  ]);
+  return {
+    data: { inventory: inventory.data || [], followers: followers.data || [], guarded: Boolean(guard.data?.length) },
+    error: inventory.error || followers.error || guard.error,
+  };
 }
 
 export async function getItemRequestFormOptions() {

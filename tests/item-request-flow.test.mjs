@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { getRequestFlow, groupTasks, usageNote } from '../src/features/item-requests/itemRequestFlow.js';
+import { chanceOnApprove, getRequestFlow, groupTasks, usageNote } from '../src/features/item-requests/itemRequestFlow.js';
 
 const make = (values = {}, item = {}) => ({
   status: 'action_pending', request_type: 'target', item_reserved: true, target_status: 'none',
@@ -88,4 +88,13 @@ test('tasks keep only what staff must do by hand', () => {
 test('usage note drops buying rules and keeps rulings', () => {
   const note = 'โน้ตของ GM\n\n── เกณฑ์ (ระบบ) ──\nทอยตอนซื้อ = x\n• ไม่ผ่าน\nระดับ 2 กลาง\n① ทอย\nสิ่งที่ขวางได้: ยา';
   assert.equal(usageNote(note), 'โน้ตของ GM\nสิ่งที่ขวางได้: ยา');
+});
+
+test('อนุมัติแล้วส่งโอกาสตามระดับของให้ทอยทันที เว้นแต่ไม่ต้องทอยหรือตั้งไว้แล้ว', () => {
+  const submitted = { status: 'submitted' };
+  assert.equal(chanceOnApprove(make(submitted)), 60);
+  assert.equal(chanceOnApprove(make(submitted, { severity: 1 })), 60);
+  assert.equal(chanceOnApprove(make(submitted, { severity: 3, requires_roll: false })), 45);
+  assert.equal(chanceOnApprove(make(submitted, { severity: 1, requires_roll: false })), null);
+  assert.equal(chanceOnApprove(make({ ...submitted, use_roll_percent: 30 })), null);
 });

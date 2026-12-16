@@ -44,9 +44,6 @@
 .request-message-field small { margin-left: 6px; color: var(--muted); font-weight: 400; }
 .request-message-field textarea { width: 100%; padding: 9px 11px; border: 1px solid #cac3c5; border-radius: 9px; background: #fff; font-size: 14px; font-weight: 400; resize: vertical; }
 .request-chance-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
-.request-chance-options { display: flex; flex-wrap: wrap; gap: 6px; }
-.request-chance-options button { min-height: 36px; padding: 0 13px; border: 1px solid #d5cdcf; border-radius: 999px; color: #55494d; background: #fff; font-size: 13px; }
-.request-chance-options button[aria-pressed="true"] { border-color: var(--wine); color: var(--wine); background: var(--wine-soft); font-weight: 650; }
 .request-chance-row > label { font-size: 14px; }
 .request-chance-row input { width: 68px; min-height: 40px; margin: 0 4px; padding: 0 8px; border: 1px solid #cac3c5; border-radius: 8px; background: #fff; font-size: 18px; font-weight: 700; text-align: center; }
 .request-notice-options { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; font-size: 13px; }
@@ -68,6 +65,14 @@
 .mission-staff-note h3 small { margin-left: 5px; color: #75633f; font-weight: 400; }
 .request-gm-note p,
 .mission-staff-note p { margin: 0; font-size: 13px; line-height: 1.8; white-space: pre-wrap; overflow-wrap: anywhere; }
+.request-defense { padding: 13px 16px; border: 1px solid var(--line, #e6dfe1); border-radius: 12px; }
+.request-defense h3 { margin: 0 0 7px; font-size: 14px; }
+.request-defense h3 small { margin-left: 5px; color: var(--muted); font-weight: 400; }
+.request-defense > p { margin: 0; font-size: 13px; line-height: 1.7; }
+.request-defense ul { margin: 0; padding: 0; list-style: none; }
+.request-defense li { display: grid; grid-template-columns: minmax(140px, 260px) minmax(0, 1fr); gap: 2px 12px; padding: 3px 0; font-size: 13px; line-height: 1.7; }
+.request-defense li b { font-weight: 600; overflow-wrap: anywhere; }
+.request-defense li.blocks span { color: var(--status-risk); font-weight: 600; }
 .request-done-message { margin: 0; padding: 9px 13px; border-radius: 9px; color: var(--status-done); background: var(--status-done-bg); font-size: 13px; }
 
 .mission-resolution form { gap: 16px; }
@@ -101,6 +106,7 @@
 @media (max-width: 640px) {
   .request-head { flex-direction: column; }
   .request-facts dl > div { grid-template-columns: 1fr; gap: 0; }
+  .request-defense li { grid-template-columns: 1fr; gap: 0; }
   .request-steps { gap: 8px 14px; }
 }
 
