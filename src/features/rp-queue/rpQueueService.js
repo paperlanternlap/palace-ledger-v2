@@ -86,3 +86,13 @@ export function getRpSubmissionEvents(submissionId) {
   return supabase.from("rp_submission_events").select("id, previous_data, next_data, changed_at")
     .eq("submission_id", submissionId).order("id", { ascending: false });
 }
+
+export function countDiscordScene(submissionId, account) {
+  return supabase.functions.invoke("count-discord-scene", {
+    body: { submissionId, discordUserId: account?.id, discordName: account?.name },
+  });
+}
+
+export function announceDiscordReview(submissionId) {
+  return supabase.functions.invoke("count-discord-scene", { body: { submissionId, action: "announce" } });
+}

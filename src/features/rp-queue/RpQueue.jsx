@@ -23,8 +23,11 @@ import {
   reviewRpSubmission,
   supersedeRpSubmission,
   getRpSubmissionEvents,
+  announceDiscordReview,
 } from "./rpQueueService";
 import { CreateSubmissionModal } from "./CreateSubmissionModal";
+import { DiscordCount } from "./DiscordCount";
+import { isDiscordSubmission, savedDiscordCount } from "./discordLink";
 
 const filters = [
   { id: "pending", label: "รอตรวจ" },
@@ -144,8 +147,12 @@ function SubmissionEvents({ submissionId }) {
 
 function ReviewPanel({ submission, onReviewed, guidelines, submissions }) {
   const recommendation = suggestedReward(submission, guidelines);
-  const [rp, setRp] = useState(recommendation.rp);
-  const [favor, setFavor] = useState(recommendation.favor);
+  // ถ้าเคยกดนับไว้แล้ว ใช้แต้มจากผลนับแทนค่าเริ่มต้นตามประเภท
+  const [rp, setRp] = useState(() => submission?.status === "approved"
+    ? recommendation.rp : savedDiscordCount(submission)?.suggested_rp ?? recommendation.rp);
+  // โรลที่นับจากดิสคอร์ดไม่แจกโปรดปราน (1 โปรดปราน = 10 RP)
+  const [favor, setFavor] = useState(() => submission?.status !== "approved"
+    && savedDiscordCount(submission)?.suggested_rp != null ? 0 : recommendation.favor);
   const [note, setNote] = useState(submission?.staff_note || "");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -189,6 +196,20 @@ function ReviewPanel({ submission, onReviewed, guidelines, submissions }) {
       setError(reviewError.message?.includes("reload") ? "รายการเปลี่ยนแล้ว กรุณาโหลดคิวใหม่ก่อนตรวจ"
         : staffErrorText(reviewError, "บันทึกผลตรวจไม่สำเร็จ"));
       return;
+    }
+    if (status === "approved" && isDiscordSubmission(submission)) {
+      try {
+        const { data, error: announceError } = await announceDiscordReview(submission.id);
+        if (announceError) {
+          let code = "";
+          try { code = (await announceError.context?.json())?.error || ""; } catch { /* ไม่มีรายละเอียด */ }
+          window.alert(code === "cannot_post"
+            ? "อนุมัติแล้ว แต่บอทตอบในเธรดไม่ได้ ให้เปิดสิทธิ์ Send Messages in Threads ให้ยศของบอท"
+            : "อนุมัติแล้ว แต่บอทตอบในเธรดไม่สำเร็จ");
+        } else if (data?.skipped === "not_counted") {
+          window.alert("อนุมัติแล้ว รายการนี้ยังไม่ได้กดนับ บอทจึงไม่ได้ตอบในเธรด");
+        }
+      } catch { window.alert("อนุมัติแล้ว แต่ติดต่อบอทไม่ได้ บอทจึงไม่ได้ตอบในเธรด"); }
     }
     onReviewed();
   }
@@ -267,6 +288,9 @@ function ReviewPanel({ submission, onReviewed, guidelines, submissions }) {
         : `อนุมัติแล้ว · ${submission.awarded_rp} RP · ${submission.awarded_favor} โปรดปราน`}
         {submission.staff_note && <span>{submission.staff_note}</span>}
       </p> : <div className="review-form">
+        {isDiscordSubmission(submission) && <DiscordCount submission={submission}
+          characterName={submission.characters?.character_name || "ตัวละครนี้"}
+          onUse={(value) => { setRp(value); setFavor(0); }} />}
         <p className="player-note">
           ค่าแนะนำเริ่มต้นตามประเภทผลงาน ปรับได้ตามคุณภาพและผลที่เกิดขึ้นจริง
           {recommendation.note ? ` · ${recommendation.note}` : ""}

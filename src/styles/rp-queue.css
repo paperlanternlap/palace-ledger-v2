@@ -504,3 +504,27 @@
 .rp-duplicate-tools label { display: grid; gap: 6px; margin-top: 10px; }
 .rp-duplicate-tools select { width: 100%; padding: 8px; border: 1px solid var(--line); border-radius: 7px; background: var(--paper); }
 .queue-status.superseded { color: var(--status-closed); background: var(--status-closed-bg); }
+
+.discord-count { border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 10px; background: var(--paper-warm); margin-bottom: 16px; }
+.review-form > .player-note { margin: 0 0 16px; }
+.discord-count-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.discord-count-run, .discord-count-link button { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 6px 14px; border-radius: 8px; border: 1px solid var(--wine-line); background: var(--paper); color: var(--wine-dark); font: inherit; font-weight: 600; cursor: pointer; }
+.discord-count-run:disabled, .discord-count-link button:disabled { opacity: .55; cursor: default; }
+.discord-count-note { margin: 0; font-size: 13px; color: var(--muted); }
+.discord-count-warn { margin: 0; font-size: 13px; color: var(--status-action); background: var(--status-action-bg); padding: 6px 10px; border-radius: 6px; }
+.discord-count-link { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 10px; align-items: end; }
+.review-form .discord-count-link label { margin: 0; }
+.discord-count-link select { width: 100%; min-height: 40px; padding: 8px 11px; border: 1px solid var(--line); border-radius: 9px; background: white; color: var(--ink); font: inherit; }
+.discord-count-link button { min-height: 40px; white-space: nowrap; }
+.discord-count-link small { grid-column: 1 / -1; }
+@media (max-width: 560px) { .discord-count-link { grid-template-columns: 1fr; } }
+.discord-count-link small { color: var(--muted); font-size: 12px; }
+.discord-count-sum { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: baseline; }
+.discord-count-sum span { font-size: 13px; color: var(--muted); }
+.discord-count-sum b { color: var(--status-done); }
+.discord-count-sum b small { font-weight: 400; color: var(--muted); }
+.discord-count-turns summary { cursor: pointer; font-size: 13px; color: var(--wine-dark); }
+.discord-count-turns ol { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 6px; }
+.discord-count-turns li span { font-size: 13px; font-weight: 600; }
+.discord-count-turns li p { margin: 2px 0 0; font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.discord-count-turns li.is-skipped span { color: var(--status-closed); }
